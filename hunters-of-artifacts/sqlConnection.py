@@ -1,6 +1,5 @@
 import mysql.connector
 import os
-import time
 from dotenv import load_dotenv
 load_dotenv()
 
@@ -17,5 +16,5 @@ try:
     cursor = connection.cursor()
     print("Connection successful")
 except mysql.connector.errors.ProgrammingError:
-    print('Failed to connect to database, check .env')
+    print('Failed to connect to database, check .env | sql_connection')
     exit(0)
