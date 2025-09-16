@@ -5,4 +5,5 @@
 
 - Travelling mechanics
   - Travel to different airports. This should cost money, and take one move from the player
-  - Travelling costs money
+  - Travelling costs money, as well as a move.
+  - Travelling activates a travel event, an unique event separate from a locations own events.
