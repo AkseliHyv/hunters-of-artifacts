@@ -144,12 +144,12 @@ def travel_handler(player):
         if check is None:
             print("Invalid input. Try again.")
             continue
-        print(f"Ticket:\n"
+        print(f"\nTicket:\n"
               f"Departure: {check['departure'][0]} - {check['departure'][1]}\n"
               f"Destination: {check['destination'][0]} - {check['destination'][1]}\n"
-              f"Account balance: {player[2]}\n"
-              f"Ticket price: {check['price']}\n"
-              f"Distance: {check['distance']} km\n")
+              f"Account balance: {player[2]}€\n"
+              f"Ticket price: {check['price']}€\n"
+              f"Distance: {check['distance']}km\n")
         if check["can_travel"] == False:
             print("You can't take this flight")
             continue
@@ -158,7 +158,7 @@ def travel_handler(player):
             continue
         travel(new_location, player, check["price"])
         print(f"Successfully traveled to {new_location}!\n"
-              f"New account balance: {player[1]}\n")
+              f"New account balance: {player[2]}€")
         input("Press Enter to continue...")
         return 1
 
@@ -167,7 +167,8 @@ def handle_choice(player_choice, player):
     choice = None
 
     if player_choice == "1":
-        print(f"Location: {player[3]}\nMoney: ${player[2]}\nTravelled: {player[1]}km\n")
+        print(f"Location: {player[3]}\nMoney: ${player[2]}\nTravelled: {player[1]}km")
+        input("Press Enter to continue...")
         return 0
     elif player_choice == "2":
         print("2")
@@ -190,7 +191,7 @@ def show_items(player):
     if len(items) == 0: print("No items.")
     for item in items:
         print(item)
-    print("\n")
+    input("Press Enter to continue...")
 
 # Calculate points at end of game
 def get_results():
