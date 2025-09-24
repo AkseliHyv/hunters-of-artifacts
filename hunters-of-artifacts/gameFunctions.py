@@ -69,15 +69,8 @@ def game_creation():
         cursor.execute("DELETE FROM goal_reached")
         cursor.execute("DELETE FROM game")
 
-        # Create new table if it does not exist yet
-        cursor.execute("CREATE TABLE IF NOT EXISTS game_information (round int, max_round int)")
-
-        # Update game data to default, or create game data if none exists
-        cursor.execute("SELECT * FROM game_information")
-        data = cursor.fetchall()
-        if len(data) == 0:
-            cursor.execute("INSERT INTO game_information (round, max_round) VALUES (%s, %s)", (1, round_amount))
-        else: cursor.execute("UPDATE game_information SET round = 1, max_round = %s", (round_amount,))
+        # Set new game state
+        cursor.execute("UPDATE game_information SET round = 1, max_round = %s", (round_amount,))
 
         # Create new data
         i = -1
@@ -103,6 +96,7 @@ def get_game_data():
 
     return data
 
+# Update game state to db
 def update_game_data(data):
     for player in data.player_data:
         cursor.execute("UPDATE game SET co2_consumed = %s, co2_budget = %s, location = %s WHERE id = %s",
@@ -168,6 +162,7 @@ def travel_handler(player):
         input("Press Enter to continue...")
         return 1
 
+# Handle player turn option selection
 def handle_choice(player_choice, player):
     choice = None
 
@@ -180,10 +175,23 @@ def handle_choice(player_choice, player):
     elif player_choice == "3":
         return travel_handler(player)
     elif player_choice == "4":
+        show_items(player)
+        return 0
+    elif player_choice == "5":
         while choice is None or choice not in ("1", "2"):
             choice = input("Are you sure you want to quit?\nGame last saved start of this round.\n 1 - Yes\n 2 - No\n")
         if choice == "1": exit(0)
         elif choice == "2": return 0
 
+# Show player items
+def show_items(player):
+    cursor.execute("SELECT name, count(*) FROM item WHERE player_id = %s GROUP BY name", (player[0],))
+    items = cursor.fetchall()
+    if len(items) == 0: print("No items.")
+    for item in items:
+        print(item)
+    print("\n")
+
+# Calculate points at end of game
 def get_results():
     print("Everyone is a winner or something (not implemented)")

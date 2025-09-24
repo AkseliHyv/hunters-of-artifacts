@@ -13,8 +13,8 @@ while not game_ended:
         moves = 2
         while moves != 0:
             choice = None
-            print(f"{player[4]}'s turn ({moves} moves left):\n 1 - Info\n 2 - Explore\n 3 - Travel\n 4 - Quit Game")
-            while choice is None or choice not in ("1", "2", "3", "4"):
+            print(f"{player[4]}'s turn ({moves} moves left):\n 1 - Info\n 2 - Explore\n 3 - Travel\n 4 - Items\n 5 - Quit Game")
+            while choice is None or choice not in ("1", "2", "3", "4", "5"):
                 choice = input()
             moves = moves - handle_choice(choice, player)
 
