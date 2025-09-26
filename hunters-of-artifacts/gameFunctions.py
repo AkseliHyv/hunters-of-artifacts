@@ -1,5 +1,6 @@
 from sqlConnection import *
 from classes import *
+from geopy.distance import geodesic
 
 # Runs at program start
 def game_initialization():
@@ -68,15 +69,8 @@ def game_creation():
         cursor.execute("DELETE FROM goal_reached")
         cursor.execute("DELETE FROM game")
 
-        # Create new table if it does not exist yet
-        cursor.execute("CREATE TABLE IF NOT EXISTS game_information (round int, max_round int)")
-
-        # Update game data to default, or create game data if none exists
-        cursor.execute("SELECT * FROM game_information")
-        data = cursor.fetchall()
-        if len(data) == 0:
-            cursor.execute("INSERT INTO game_information (round, max_round) VALUES (%s, %s)", (1, round_amount))
-        else: cursor.execute("UPDATE game_information SET round = 1, max_round = %s", (round_amount,))
+        # Set new game state
+        cursor.execute("UPDATE game_information SET round = 1, max_round = %s", (round_amount,))
 
         # Create new data
         i = -1
@@ -102,6 +96,7 @@ def get_game_data():
 
     return data
 
+# Update game state to db
 def update_game_data(data):
     for player in data.player_data:
         cursor.execute("UPDATE game SET co2_consumed = %s, co2_budget = %s, location = %s WHERE id = %s",
@@ -109,23 +104,95 @@ def update_game_data(data):
 
     cursor.execute("UPDATE game_information SET round = %s", (data.game_data[0][0],))
 
+# Check if a player can travel to a location
+def check_travel(new_location, player):
+    can_go = False
+    if not isinstance(new_location, str) or len(new_location) != 4:
+        return None
+    cursor.execute("SELECT ident, name, latitude_deg, longitude_deg FROM airport WHERE ident = %s", (new_location,))
+    destination = cursor.fetchone()
+    if destination is None:
+        return None
+    cursor.execute("SELECT airport.ident, airport.name, airport.latitude_deg, airport.longitude_deg FROM game INNER JOIN airport ON game.location = airport.ident WHERE game.id = %s", (player[0],))
+    departure = cursor.fetchone()
+    distance = geodesic((departure[2], departure[3]), (destination[2], destination[3])).km
+    price = 0.4 * distance
+    distance = round(distance, 2)
+    price = round(price, 2)
+    can_go = True if player[2] >= price else False
+    return {
+        "can_travel": can_go,
+        "price": price,
+        "distance": distance,
+        "departure": departure,
+        "destination": destination
+    }
+
+# Travel to a new location
+def travel(new_location, player, price):
+    # Update the location
+    player[3] = new_location
+    player[1] += price
+    player[2] -= price
+
+def travel_handler(player):
+    while True:
+        new_location = input("Where would you like to go? (ICAO/cancel)\n")
+        if new_location == "cancel":
+            return 0
+        check = check_travel(new_location, player)
+        if check is None:
+            print("Invalid input. Try again.")
+            continue
+        print(f"\nTicket:\n"
+              f"Departure: {check['departure'][0]} - {check['departure'][1]}\n"
+              f"Destination: {check['destination'][0]} - {check['destination'][1]}\n"
+              f"Account balance: {player[2]}€\n"
+              f"Ticket price: {check['price']}€\n"
+              f"Distance: {check['distance']}km\n")
+        if check["can_travel"] == False:
+            print("You can't take this flight")
+            continue
+        confirm = input(f"Would you like to take this flight? (y/n)\n")
+        if confirm != "y":
+            continue
+        travel(new_location, player, check["price"])
+        print(f"Successfully traveled to {new_location}!\n"
+              f"New account balance: {player[2]}€")
+        input("Press Enter to continue...")
+        return 1
+
+# Handle player turn option selection
 def handle_choice(player_choice, player):
     choice = None
 
     if player_choice == "1":
-        print(f"Location: {player[3]}\nMoney: ${player[2]}\nTravelled: {player[1]}km\n")
+        print(f"Location: {player[3]}\nMoney: ${player[2]}\nTravelled: {player[1]}km")
+        input("Press Enter to continue...")
         return 0
     elif player_choice == "2":
         print("2")
         return 1
     elif player_choice == "3":
-        print("3")
-        return 1
+        return travel_handler(player)
     elif player_choice == "4":
+        show_items(player)
+        return 0
+    elif player_choice == "5":
         while choice is None or choice not in ("1", "2"):
             choice = input("Are you sure you want to quit?\nGame last saved start of this round.\n 1 - Yes\n 2 - No\n")
         if choice == "1": exit(0)
         elif choice == "2": return 0
 
+# Show player items
+def show_items(player):
+    cursor.execute("SELECT name, count(*) FROM item WHERE player_id = %s GROUP BY name", (player[0],))
+    items = cursor.fetchall()
+    if len(items) == 0: print("No items.")
+    for item in items:
+        print(item)
+    input("Press Enter to continue...")
+
+# Calculate points at end of game
 def get_results():
     print("Everyone is a winner or something (not implemented)")
