@@ -11,6 +11,7 @@ while not game_ended:
 
     for player in data.player_data:
         moves = 2
+
         choice = None
         while moves != 0:
             choice = None
@@ -19,6 +20,9 @@ while not game_ended:
                 choice = input()
                 print("")
             moves = moves - handle_choice(choice, player)
+
+        # Remove one round from each active item of player, removing if reaches 0
+        print("Active item duration lessening functionality")
 
     data.game_data[0][0] = data.game_data[0][0] + 1
 
