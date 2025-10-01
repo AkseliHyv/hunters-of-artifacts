@@ -1,5 +1,6 @@
 from sqlConnection import *
 from classes import *
+from itemDictionary import *
 from geopy.distance import geodesic
 
 # Runs at program start
@@ -66,7 +67,10 @@ def game_creation():
             players.append(name)
 
         # Delete old data
-        cursor.execute("DELETE FROM goal_reached")
+        cursor.execute("DELETE FROM goal_reached") # We don't use this, but needs to be cleared regardless
+        cursor.execute("DELETE FROM active_item")
+        cursor.execute("DELETE FROM active_effect")
+        cursor.execute("DELETE FROM item")
         cursor.execute("DELETE FROM game")
 
         # Set new game state
@@ -117,13 +121,21 @@ def get_game_data():
 # Update game state to db
 def update_game_data(data):
     for player in data.player_data:
+        # Update player state
         cursor.execute(
-            """
-            UPDATE game SET co2_consumed = %s, co2_budget = %s, location = %s WHERE id = %s
-            """,
+            "UPDATE game SET co2_consumed = %s, co2_budget = %s, location = %s WHERE id = %s",
             (player["co2_consumed"], player["co2_budget"], player["location"], player["id"])
         )
 
+        # Remove one round from each active item of player, removing if reaches 0
+        cursor.execute("SELECT id, duration FROM active_item WHERE player_id = %s", (player["id"],))
+        for item in cursor.fetchall():
+            if item[1] - 1 == 0:
+                cursor.execute("DELETE FROM active_item WHERE player_id = %s and id = %s", (player["id"], item[0]))
+            else:
+                cursor.execute("UPDATE active_item SET duration = %s WHERE id = %s", (item[1] - 1, item[0]))
+
+    # Set current round in database
     cursor.execute("UPDATE game_information SET round = %s", (data.game_data[0][0],))
 
 # Check if a player can travel to a location.
@@ -252,12 +264,73 @@ def handle_choice(player_choice, player):
 
 # Show player items
 def show_items(player):
+    # Get items from database
     cursor.execute("SELECT name, count(*) FROM item WHERE player_id = %s GROUP BY name", (player["id"],))
     items = cursor.fetchall()
-    if len(items) == 0: print("No items.")
+
+    # If player has no items, return
+    if len(items) == 0:
+        print("No items.")
+        input("Press Enter to continue...")
+        return
+
+    # Else, store all items temporarily into a dictionary
+    i = 0
+    player_item_dict = {}
     for item in items:
-        print(item)
-    input("Press Enter to continue...")
+        i += 1
+        player_item_dict[i] = item[0]
+        if item[1] > 1:
+            print(f"{i} - {item[1]} {item[0]}s")
+        else:
+            print(f"{i} - {item[0]}")
+
+    # While loop to get user input
+    finished = False
+    while not finished:
+        try:
+            action = int(input("Select item to use or type 0 to continue:\n"))
+        except ValueError:
+            print("Invalid input.")
+            continue
+
+        if action == 0:
+            finished = True
+            continue
+
+        # Check if selected item is in dict, add to active items if is
+        item_name = player_item_dict.get(action)
+        if item_name is None:
+            print("Invalid choice.")
+            continue
+        elif item_dictionary[item_name] is None:
+            print(f"Item {item_name} does not exist, this is an error that should never happen unless an item with a wrong name is given.")
+            input("Press Enter to continue...")
+        else:
+            if item_dictionary[item_name]["usable"]:
+                cursor.execute("SELECT id, duration FROM active_item WHERE item_name = %s and player_id = %s", (item_name, player[0],))
+                result = [list(row) for row in cursor.fetchall()]
+                # If player does not have the item yet
+                if len(result) == 0:
+                    cursor.execute("INSERT INTO active_item (item_name, player_id, duration) VALUES (%s, %s, %s)",
+                        (item_name, player[0], item_dictionary[item_name]["duration"])
+                    )
+                # Player has item, add to duration instead
+                else:
+                    cursor.execute("UPDATE active_item SET duration = %s WHERE id = %s", (result[0][1] + item_dictionary[item_name]["duration"], result[0][0],))
+
+                # Remove item from stored items in database
+                cursor.execute(
+                    "DELETE FROM item WHERE name = %s AND player_id = %s LIMIT 1",
+                    (item_name, player[0])
+                )
+            else:
+                print("Item is not usable.")
+                input("Press Enter to continue...")
+        finished = True
+        continue
+
+    return
 
 # Calculate points at end of game
 def get_results():

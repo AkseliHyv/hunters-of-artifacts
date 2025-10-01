@@ -11,6 +11,7 @@ while not game_ended:
 
     for player in data.player_data:
         moves = 2
+
         choice = None
         while moves != 0:
             choice = None
