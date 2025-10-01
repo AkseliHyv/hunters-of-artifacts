@@ -10,5 +10,7 @@
 
 You need to have an .env file in game's root directory. Here is what .env file should look like:
 
-`user=root
-password=password`
+```
+user=root
+password=password
+```
