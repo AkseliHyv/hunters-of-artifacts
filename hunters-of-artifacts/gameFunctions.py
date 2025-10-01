@@ -240,11 +240,14 @@ def handle_choice(player_choice, player):
         print("2")
         return 1
     elif player_choice == "3":
-        return handle_travel(player)
+        # Search flights
+        return 0
     elif player_choice == "4":
+        return handle_travel(player)
+    elif player_choice == "5":
         show_items(player)
         return 0
-    elif player_choice == "5":
+    elif player_choice == "6":
         while choice is None or choice not in ("1", "2"):
             choice = input("Are you sure you want to quit?\nGame last saved start of this round.\n 1 - Yes\n 2 - No\n")
         if choice == "1": exit(0)
