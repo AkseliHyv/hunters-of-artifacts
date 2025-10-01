@@ -228,6 +228,86 @@ def handle_travel(player):
         input("Press Enter to continue...")
         return 1
 
+def list_airports(player, range_km):
+    min_km, max_km = range_km
+
+    cursor.execute(
+        """
+        SELECT airport.latitude_deg AS player_latitude_deg, airport.longitude_deg AS player_longitude_deg
+        FROM game
+        INNER JOIN airport ON game.location = airport.ident
+        WHERE game.id = %s
+        """,
+        (player["id"],)
+    )
+    player_latitude_deg, player_longitude_deg = cursor.fetchone()
+
+    query = """
+    SELECT 
+        ident,
+        name,
+        latitude_deg,
+        longitude_deg,
+        (
+            6371 * ACOS(
+                COS(RADIANS(%s)) 
+                * COS(RADIANS(latitude_deg)) 
+                * COS(RADIANS(longitude_deg) - RADIANS(%s)) 
+                + SIN(RADIANS(%s)) 
+                * SIN(RADIANS(latitude_deg))
+            )
+        ) AS distance_km
+    FROM airport
+    WHERE (
+        6371 * ACOS(
+            COS(RADIANS(%s)) 
+            * COS(RADIANS(latitude_deg)) 
+            * COS(RADIANS(longitude_deg) - RADIANS(%s)) 
+            + SIN(RADIANS(%s)) 
+            * SIN(RADIANS(latitude_deg))
+        )
+    ) BETWEEN %s AND %s AND type = 'large_airport'
+    ORDER BY distance_km;
+    """
+
+    params = (
+        player_latitude_deg, player_longitude_deg, player_latitude_deg, # first distance calc
+        player_latitude_deg, player_longitude_deg, player_latitude_deg, # repeat for WHERE
+        min_km, max_km
+    )
+
+    cursor.execute(query, params)
+
+    airport_columns = [desc[0] for desc in cursor.description]
+    # player_data is a list of dictionaries
+    results = [dict(zip(airport_columns, row)) for row in cursor.fetchall()]
+
+    print(f"Found {len(results)} airports between {min_km}-{max_km} km:")
+
+    for airport in results:
+        distance = geodesic((player_latitude_deg, player_longitude_deg),
+                            (airport["latitude_deg"], airport["longitude_deg"])).km
+        distance = round(distance, 2)
+        print(f"{airport['ident']} - {airport['name']}, {distance}km")
+
+# Handle airport search
+def search_airports_handler(player):
+    while True:
+        range = input('Choose a range in km ("500-750"): ')
+        try:
+            parts = range.split("-")
+            if len(parts) != 2:
+                print('Format must be like "500-750"')
+            low = int(parts[0].strip())
+            high = int(parts[1].strip())
+
+            if low >= high:
+                raise ValueError("Low must be less than high")
+            return list_airports(player, (low, high))
+        except ValueError as e:
+            print(f"Beeble meep! Invalid input: {e}")
+            print('Try again, like "500-1200" 👽')
+
 # Handle player turn option selection
 def handle_choice(player_choice, player):
     choice = None
@@ -240,7 +320,7 @@ def handle_choice(player_choice, player):
         print("2")
         return 1
     elif player_choice == "3":
-        # Search flights
+        search_airports_handler(player)
         return 0
     elif player_choice == "4":
         return handle_travel(player)
