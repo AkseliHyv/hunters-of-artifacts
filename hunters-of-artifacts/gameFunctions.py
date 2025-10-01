@@ -103,9 +103,19 @@ def get_game_data():
 # Update game state to db
 def update_game_data(data):
     for player in data.player_data:
+        # Update player state
         cursor.execute("UPDATE game SET co2_consumed = %s, co2_budget = %s, location = %s WHERE id = %s",
                        (player[1], player[2], player[3], player[0]))
 
+        # Remove one round from each active item of player, removing if reaches 0
+        cursor.execute("SELECT id, duration FROM active_item WHERE player_id = %s", (player[0],))
+        for item in cursor.fetchall():
+            if item[1] - 1 == 0:
+                cursor.execute("DELETE FROM active_item WHERE player_id = %s and id = %s", (player[0], item[0]))
+            else:
+                cursor.execute("UPDATE active_item SET duration = %s WHERE id = %s", (item[1] - 1, item[0]))
+
+    # Set current round in database
     cursor.execute("UPDATE game_information SET round = %s", (data.game_data[0][0],))
 
 # Check if a player can travel to a location
@@ -234,10 +244,16 @@ def show_items(player):
             input("Press Enter to continue...")
         else:
             if item_dictionary[item_name]["usable"]:
-                # Add item to active items in database
-                cursor.execute("INSERT INTO active_item (item_name, player_id, duration) VALUES (%s, %s, %s)",
-                    (item_name, player[0], item_dictionary[item_name]["duration"])
-                )
+                cursor.execute("SELECT id, duration FROM active_item WHERE item_name = %s and player_id = %s", (item_name, player[0],))
+                result = [list(row) for row in cursor.fetchall()]
+                # If player does not have the item yet
+                if len(result) == 0:
+                    cursor.execute("INSERT INTO active_item (item_name, player_id, duration) VALUES (%s, %s, %s)",
+                        (item_name, player[0], item_dictionary[item_name]["duration"])
+                    )
+                # Player has item, add to duration instead
+                else:
+                    cursor.execute("UPDATE active_item SET duration = %s WHERE id = %s", (result[0][1] + item_dictionary[item_name]["duration"], result[0][0],))
 
                 # Remove item from stored items in database
                 cursor.execute(
