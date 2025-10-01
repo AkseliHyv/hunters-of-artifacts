@@ -74,7 +74,7 @@ def game_creation():
         cursor.execute("DELETE FROM game")
 
         # Set new game state
-        cursor.execute("UPDATE game_information SET round = 1, max_round = %s", (round_amount,))
+        cursor.execute("UPDATE game_information SET round = 1, max_round = %s, player_turn = 0, moves = 2", (round_amount,))
 
         # Create new data
         i = -1
@@ -103,14 +103,16 @@ def get_game_data():
     # Fetch game progress
     cursor.execute(
         """
-        SELECT round, max_round
+        SELECT round, max_round, player_turn, moves
         FROM game_information
         """
     )
     game_row = cursor.fetchone()
     game_data = {
         "round": game_row[0],
-        "max_round": game_row[1]
+        "max_round": game_row[1],
+        "player_turn": game_row[2],
+        "moves": game_row[3],
     }
 
     # Turn into object
@@ -127,16 +129,9 @@ def update_game_data(data):
             (player["co2_consumed"], player["co2_budget"], player["location"], player["id"])
         )
 
-        # Remove one round from each active item of player, removing if reaches 0
-        cursor.execute("SELECT id, duration FROM active_item WHERE player_id = %s", (player["id"],))
-        for item in cursor.fetchall():
-            if item[1] - 1 == 0:
-                cursor.execute("DELETE FROM active_item WHERE player_id = %s and id = %s", (player["id"], item[0]))
-            else:
-                cursor.execute("UPDATE active_item SET duration = %s WHERE id = %s", (item[1] - 1, item[0]))
-
     # Set current round in database
-    cursor.execute("UPDATE game_information SET round = %s", (data.game_data[0][0],))
+    cursor.execute("UPDATE game_information SET round = %s, player_turn = %s, moves = %s",
+                   (data.game_data["round"], data.game_data["player_turn"], data.game_data["moves"]))
 
 # Check if a player can travel to a location.
 # Returns None if something is incorrect
@@ -186,8 +181,19 @@ def check_travel(new_location, player):
     distance = geodesic((departure["latitude_deg"], departure["longitude_deg"]), (destination["latitude_deg"], destination["longitude_deg"])).km
     distance = round(distance, 2)
     # Calculate ticket price
-    price = 0.4 * distance
-    price = round(price, 2)
+    has_extra_ticket = False
+    cursor.execute("SELECT item_name FROM active_item WHERE player_id = %s", (player["id"],))
+    for item in cursor.fetchall():
+        if item[0] == "Extra Ticket":
+            has_extra_ticket = True
+            break
+
+    if has_extra_ticket:
+        print("Due to your extra ticket, the flight is completely free!")
+        price = 0
+    else:
+        price = 0.4 * distance
+        price = round(price, 2)
     # is user allowed to travel? (True or False)
     can_go = player["co2_budget"] >= price
     return {
@@ -308,12 +314,12 @@ def show_items(player):
             input("Press Enter to continue...")
         else:
             if item_dictionary[item_name]["usable"]:
-                cursor.execute("SELECT id, duration FROM active_item WHERE item_name = %s and player_id = %s", (item_name, player[0],))
+                cursor.execute("SELECT id, duration FROM active_item WHERE item_name = %s and player_id = %s", (item_name, player["id"],))
                 result = [list(row) for row in cursor.fetchall()]
                 # If player does not have the item yet
                 if len(result) == 0:
                     cursor.execute("INSERT INTO active_item (item_name, player_id, duration) VALUES (%s, %s, %s)",
-                        (item_name, player[0], item_dictionary[item_name]["duration"])
+                        (item_name, player["id"], item_dictionary[item_name]["duration"])
                     )
                 # Player has item, add to duration instead
                 else:
@@ -322,7 +328,7 @@ def show_items(player):
                 # Remove item from stored items in database
                 cursor.execute(
                     "DELETE FROM item WHERE name = %s AND player_id = %s LIMIT 1",
-                    (item_name, player[0])
+                    (item_name, player["id"])
                 )
             else:
                 print("Item is not usable.")
@@ -335,3 +341,13 @@ def show_items(player):
 # Calculate points at end of game
 def get_results():
     print("Everyone is a winner or something (not implemented)")
+
+def update_items(players):
+    # Remove one round from each active item of player, removing if reaches 0
+    for player in players:
+        cursor.execute("SELECT id, duration FROM active_item WHERE player_id = %s", (player["id"],))
+        for item in cursor.fetchall():
+            if item[1] - 1 == 0:
+                cursor.execute("DELETE FROM active_item WHERE player_id = %s and id = %s", (player["id"], item[0]))
+            else:
+                cursor.execute("UPDATE active_item SET duration = %s WHERE id = %s", (item[1] - 1, item[0]))

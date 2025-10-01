@@ -9,6 +9,16 @@ CREATE TABLE IF NOT EXISTS game_information (
 )
 """)
 
+# Alter because some versions of game already have table above without these
+try:
+    cursor.execute("""
+    ALTER TABLE game_information
+    ADD COLUMN player_turn INT,
+    ADD COLUMN moves INT
+    """)
+except:
+    pass
+
 # Reset table to default values
 cursor.execute("DELETE FROM game_information")
 cursor.execute("INSERT INTO game_information (round, max_round) VALUES (1, 1)")
@@ -44,20 +54,10 @@ CREATE TABLE IF NOT EXISTS active_item (
 )
 """)
 
-# Fix charset/collation for active_item
-cursor.execute("ALTER TABLE active_item MODIFY item_id VARCHAR(40) CHARACTER SET latin1 COLLATE latin1_swedish_ci")
-
 # Fix charset/collation for player_id
 cursor.execute("ALTER TABLE active_item MODIFY player_id VARCHAR(40) CHARACTER SET latin1 COLLATE latin1_swedish_ci")
 
 # Add foreign key linking player_id to game table
-try:
-    cursor.execute("""
-    ALTER TABLE active_item
-    ADD CONSTRAINT fk_activeitem_item FOREIGN KEY (item_id) REFERENCES item(id)
-    """)
-except mysql.connector.Error:
-    print("Constraint already exists. Moving on.")
 try:
     cursor.execute("""
     ALTER TABLE active_item
