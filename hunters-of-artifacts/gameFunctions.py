@@ -2,7 +2,6 @@ from sqlConnection import *
 from classes import *
 from itemDictionary import *
 from geopy.distance import geodesic
-import random
 
 # Runs at program start
 def game_initialization():
@@ -75,7 +74,7 @@ def game_creation():
         cursor.execute("DELETE FROM game")
 
         # Set new game state
-        cursor.execute("UPDATE game_information SET round = 1, max_round = %s", (round_amount,))
+        cursor.execute("UPDATE game_information SET round = 1, max_round = %s, player_turn = 0, moves = 2", (round_amount,))
 
         # Create new data
         i = -1
@@ -128,16 +127,9 @@ def update_game_data(data):
             (player["co2_consumed"], player["co2_budget"], player["location"], player["id"])
         )
 
-        # Remove one round from each active item of player, removing if reaches 0
-        cursor.execute("SELECT id, duration FROM active_item WHERE player_id = %s", (player["id"],))
-        for item in cursor.fetchall():
-            if item[1] - 1 == 0:
-                cursor.execute("DELETE FROM active_item WHERE player_id = %s and id = %s", (player["id"], item[0]))
-            else:
-                cursor.execute("UPDATE active_item SET duration = %s WHERE id = %s", (item[1] - 1, item[0]))
-
     # Set current round in database
-    cursor.execute("UPDATE game_information SET round = %s", (data.game_data[0][0],))
+    cursor.execute("UPDATE game_information SET round = %s, player_turn = %s, moves = %s",
+                   (data.game_data["round"], data.game_data["player_turn"], data.game_data["moves"]))
 
 # Check if a player can travel to a location.
 # Returns None if something is incorrect
@@ -187,51 +179,28 @@ def check_travel(new_location, player):
     distance = geodesic((departure["latitude_deg"], departure["longitude_deg"]), (destination["latitude_deg"], destination["longitude_deg"])).km
     distance = round(distance, 2)
     # Calculate ticket price
-    price = 0.4 * distance
-    price = round(price, 2)
-    # Make price_events dictionary
-    price_events = {
-        "event1": [1.15, "Heavy winds, 15 % increase in flight cost"],
-        "event2": [1.30, "Snow storm, 30 % increase in flight cost"],
-        "event3": [0.85, "Favourable winds, 15 % decrease in flight cost"],
-        "event4": [0.70, "Ticket discount, 30 % decrease in flight cost"],
-    }
-    # Price_event
-    price_event = False
-    price_event_chance = random.randint(0, 100)
-    if price_event_chance >= 50:
-        price_event = True
-        what_event = random.randint(1, 4)
-        price_modifier = price_events[f"event{what_event}"][0]
-        event_price = price * price_modifier
-        if what_event == 1:
-            print("There are heavy winds, your ticket cost is increased by 15%.")
-        elif what_event == 2:
-            print("There is a snow storm, your ticket price is increased by 30%.")
-        elif what_event == 3:
-            print("The winds are favourable, your ticket price is decreased by 15%.")
-        elif what_event == 4:
-            print("You get a ticket discount, your ticket price is decreased by 30%.")
-    # is user allowed to travel, when no event? (True or False)
-    if price_event == False:
-        can_go = player["co2_budget"] >= price
-        return {
+    has_extra_ticket = False # Check if player has active item "Extra Ticket"
+    cursor.execute("SELECT item_name FROM active_item WHERE player_id = %s", (player["id"],))
+    for item in cursor.fetchall():
+        if item[0] == "Extra Ticket":
+            has_extra_ticket = True
+            break
+
+    if has_extra_ticket:
+        print("Due to your extra ticket, the flight is completely free!")
+        price = 0
+    else:
+        price = 0.4 * distance
+        price = round(price, 2)
+    # is user allowed to travel? (True or False)
+    can_go = player["co2_budget"] >= price
+    return {
         "can_travel": can_go,
         "price": price,
         "distance": distance,
         "departure": departure,
         "destination": destination
     }
-    # is user allowed to travel, when event active? (True or False)
-    elif price_event == True:
-        can_go = player["co2_budget"] >= event_price
-        return {
-            "can_travel": can_go,
-            "price": event_price,
-            "distance": distance,
-            "departure": departure,
-            "destination": destination
-        }
 
 # Travel to a new location
 def travel(new_location, player, price):
@@ -343,12 +312,12 @@ def show_items(player):
             input("Press Enter to continue...")
         else:
             if item_dictionary[item_name]["usable"]:
-                cursor.execute("SELECT id, duration FROM active_item WHERE item_name = %s and player_id = %s", (item_name, player[0],))
+                cursor.execute("SELECT id, duration FROM active_item WHERE item_name = %s and player_id = %s", (item_name, player["id"],))
                 result = [list(row) for row in cursor.fetchall()]
                 # If player does not have the item yet
                 if len(result) == 0:
                     cursor.execute("INSERT INTO active_item (item_name, player_id, duration) VALUES (%s, %s, %s)",
-                        (item_name, player[0], item_dictionary[item_name]["duration"])
+                        (item_name, player["id"], item_dictionary[item_name]["duration"])
                     )
                 # Player has item, add to duration instead
                 else:
@@ -357,7 +326,7 @@ def show_items(player):
                 # Remove item from stored items in database
                 cursor.execute(
                     "DELETE FROM item WHERE name = %s AND player_id = %s LIMIT 1",
-                    (item_name, player[0])
+                    (item_name, player["id"])
                 )
             else:
                 print("Item is not usable.")
@@ -370,3 +339,13 @@ def show_items(player):
 # Calculate points at end of game
 def get_results():
     print("Everyone is a winner or something (not implemented)")
+
+def update_items(players):
+    # Remove one round from each active item of player, removing if reaches 0
+    for player in players:
+        cursor.execute("SELECT id, duration FROM active_item WHERE player_id = %s", (player["id"],))
+        for item in cursor.fetchall():
+            if item[1] - 1 == 0:
+                cursor.execute("DELETE FROM active_item WHERE player_id = %s and id = %s", (player["id"], item[0]))
+            else:
+                cursor.execute("UPDATE active_item SET duration = %s WHERE id = %s", (item[1] - 1, item[0]))
