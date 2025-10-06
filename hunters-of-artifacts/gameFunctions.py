@@ -1,6 +1,6 @@
 from itemFunctions import *
 from sqlConnection import *
-from classes import *
+from exploreEvents import *
 from itemDictionary import *
 from geopy.distance import geodesic
 
@@ -20,7 +20,7 @@ def game_initialization():
             # Ask whether player wants to continue or start a new game
             while option is None or option not in ("1", "2", "3"):
                 if option is not None: print("Invalid option, please type 1, 2, or 3")
-                option = input("Existing game data found. Continue or start a new game?\n 1 - Continue\n 2 - Start a new game\n 3 - Quit\n")
+                option = input("Existing game data found. Continue or start a new game?\n1. Continue\n2. Start a new game\n3. Quit\n")
 
             # Handle user option
             if option == "1":
@@ -35,7 +35,7 @@ def game_initialization():
 
 # Runs from game_initialization() to create or fetch game state
 def game_creation():
-    finished = player_amount = round_amount = None
+    finished = player_amount = round_amount = modifier = None
     players = []
     while finished is None:
         # Ask player amount
@@ -51,11 +51,21 @@ def game_creation():
         # Ask round amount
         try:
             if round_amount is None:
-                round_amount = int(input("How many rounds? (type 0 to exit program): "))
+                round_amount = int(input("How many rounds? (default is 20, type 0 to exit program): "))
         except ValueError:
             print("Round amount must be an integer")
             continue
         if round_amount == 0:
+            exit(0)
+
+        # Ask luck modifier
+        try:
+            if modifier is None:
+                modifier = int(input("Luck modifier? (default is 1 for 20 rounds, type 0 to exit program): "))
+        except ValueError:
+            print("Modifier must be an integer")
+            continue
+        if modifier == 0:
             exit(0)
 
         # Ask names for players
@@ -69,13 +79,12 @@ def game_creation():
 
         # Delete old data
         cursor.execute("DELETE FROM goal_reached") # We don't use this, but needs to be cleared regardless first time
-        cursor.execute("DELETE FROM active_item")
         cursor.execute("DELETE FROM active_effect")
         cursor.execute("DELETE FROM item")
         cursor.execute("DELETE FROM game")
 
         # Set new game state
-        cursor.execute("UPDATE game_information SET round = 1, max_round = %s, player_turn = 0, moves = 2", (round_amount,))
+        cursor.execute("UPDATE game_information SET round = 1, max_round = %s, player_turn = 0, moves = 2, modifier = %s", (round_amount, modifier))
 
         # Create new data
         i = -1
@@ -104,7 +113,7 @@ def get_game_data():
     # Fetch game progress
     cursor.execute(
         """
-        SELECT round, max_round, player_turn, moves
+        SELECT round, max_round, player_turn, moves, modifier
         FROM game_information
         """
     )
@@ -114,6 +123,7 @@ def get_game_data():
         "max_round": game_row[1],
         "player_turn": game_row[2],
         "moves": game_row[3],
+        "modifier": game_row[4]
     }
 
     # Turn into dict
@@ -184,7 +194,7 @@ def check_travel(new_location, player):
     distance = geodesic((departure["latitude_deg"], departure["longitude_deg"]), (destination["latitude_deg"], destination["longitude_deg"])).km
     distance = round(distance, 2)
 
-    price = 0.4 * distance
+    price = (distance ** 1.1) * 0.4
     price = round(price, 2)
 
     price = extra_ticket_check(price, distance, player)
@@ -200,12 +210,12 @@ def check_travel(new_location, player):
     }
 
 # Travel to a new location
-def travel(new_location, player, price):
+def travel(new_location, player, price, distance):
     # Round the price first to the precision of 2 decimals
     round(price, 2)
     # Update the location
     player["location"] = new_location
-    player["co2_consumed"] += price
+    player["co2_consumed"] += distance
     player["co2_budget"] -= price
 
 # Handle user travel selection
@@ -238,21 +248,21 @@ def handle_travel(player):
             # Return ticket
             cursor.execute("INSERT INTO item (name, player_id) VALUES ('Extra Ticket', %s)", (player["id"],))
             continue
-        travel(new_location, player, check["price"])
+        travel(new_location, player, check["price"], check["distance"])
         print(f"Successfully traveled to {new_location}!\n"
               f"New account balance: {player['co2_budget']}€")
         input("Press Enter to continue...")
         return 1
 
 # Handle player turn option selection
-def handle_choice(player_choice, player):
+def handle_choice(player_choice, player, data):
     choice = None
     if player_choice == "1": # Info
         print(f"Location: {player['location']}\nMoney: ${player['co2_budget']}\nTravelled: {player['co2_consumed']}km")
         input("Press Enter to continue...")
         return 0
     elif player_choice == "2": # Explore
-        print("2")
+        explore_event_handler(player, data)
         return 1
     elif player_choice == "3": # Travel
         return handle_travel(player)
@@ -260,9 +270,10 @@ def handle_choice(player_choice, player):
         return show_items(player)
     elif player_choice == "5": # Exit
         while choice is None or choice not in ("1", "2"):
-            choice = input("Are you sure you want to quit?\n 1 - Yes\n 2 - No\n")
+            choice = input("Are you sure you want to quit?\n1. Yes\n2. No\n")
         if choice == "1": exit(0)
         elif choice == "2": return 0
+    else: return 0
 
 # Show player items
 def show_items(player):
@@ -271,86 +282,99 @@ def show_items(player):
     items = cursor.fetchall()
 
     # If player has no items, return
-    if len(items) == 0:
+    if not items:
         print("No items.")
         input("Press Enter to continue...")
         return 0
 
-    # Else, store all items temporarily into a dictionary
-    i = 0
+    # Else, store all items temporarily into a dictionary, and print them
     player_item_dict = {}
+    full_text = ""
+    i = 1
     for item in items:
+        (name, count) = (item[0], item[1])
+        item_data = item_dictionary[name]
+        player_item_dict[i] = name
+        line = f""" {i}. {count}x {name}:
+        - {item_data["description"]}
+        - {item_data["rarity"]}\n"""
+        full_text += line
         i += 1
-        player_item_dict[i] = item[0]
-        print(f" {i} - {item[1]}x {item[0]}: {item_dictionary[item[0]]['description']}")
 
-    # While loop to get user input
-    finished = False
-    while not finished:
+    # While loop to handle user input
+    while True:
+        print('\n'+full_text)
+
+        # Ask for user input
         try:
-            action = int(input("Select item to use or type 0 to continue:\n"))
+            action = int(input("Select item to use or type 0 to continue: "))
         except ValueError:
             print("Invalid input.")
             continue
 
-        if action == 0:
+        if action == 0: # Exit
             finished = True
-            continue
+            return 0
 
-        # Check if selected item is in dict, add to active items if is
+        # Check if selected item is in list
         item_name = player_item_dict.get(action)
         if item_name is None:
             print("Invalid choice.")
             continue
-        elif item_dictionary[item_name] is None:
+
+        # Ensure that item is actually defined
+        if item_dictionary.get(item_name) is None:
             print(f"Item {item_name} does not exist, this is an error that should never happen unless an item with a wrong name is given.")
             input("Press Enter to continue...")
+            return 0
+
+        # Check if item is usable
+        if not item_dictionary[item_name]["usable"]:
+            print("Item is not usable.")
+            input("Press Enter to continue...")
+            continue
+
+        print("")  # Padding
+        used_item, turns_taken = handle_items(item_name, player) # Item usage function
+
+        # Return if player cancelled item usage
+        if used_item is None or used_item is False:
+            return 0
+
+        # Check if player already has item's effect
+        cursor.execute("SELECT id, duration FROM active_effect WHERE effect_name = %s and player_id = %s", (item_name, player["id"],))
+        result = [list(row) for row in cursor.fetchall()]
+
+        # If player does not have the item yet, add it
+        if len(result) == 0:
+            cursor.execute("INSERT INTO active_effect (effect_name, player_id, duration) VALUES (%s, %s, %s)",
+                (item_name, player["id"], item_dictionary[item_name]["duration"]))
+        # Player has item effect, add to duration instead
         else:
-            if item_dictionary[item_name]["usable"]:
-                cursor.execute("SELECT id, duration FROM active_item WHERE item_name = %s and player_id = %s", (item_name, player["id"],))
-                result = [list(row) for row in cursor.fetchall()]
-                # If player does not have the item yet
-                if len(result) == 0:
-                    cursor.execute("INSERT INTO active_item (item_name, player_id, duration) VALUES (%s, %s, %s)",
-                        (item_name, player["id"], item_dictionary[item_name]["duration"])
-                    )
+            cursor.execute("UPDATE active_effect SET duration = %s WHERE id = %s", (result[0][1] + item_dictionary[item_name]["duration"], result[0][0],))
 
-                # Player has item, add to duration instead
-                else:
-                    cursor.execute("UPDATE active_item SET duration = %s WHERE id = %s", (result[0][1] + item_dictionary[item_name]["duration"], result[0][0],))
+        # Remove item from stored items in database
+        cursor.execute("DELETE FROM item WHERE name = %s AND player_id = %s LIMIT 1",
+            (item_name, player["id"]))
 
-                print("") # Padding
-                used_item, turns_taken = handle_items(item_name, player)
+        # Edge case for if no turns_taken is defined
+        if turns_taken is None:
+            turns_taken = 0
 
-                if used_item is None or used_item is False:
-                    return 0
-
-                # Remove item from stored items in database
-                cursor.execute(
-                    "DELETE FROM item WHERE name = %s AND player_id = %s LIMIT 1",
-                    (item_name, player["id"])
-                )
-                return turns_taken
-            else:
-                print("Item is not usable.")
-                input("Press Enter to continue...")
-        finished = True
-        continue
-
-    return 0
+        return turns_taken
 
 # Calculate points at end of game
 def get_results():
     print("Everyone is a winner or something (not implemented)")
 
-def update_items(players):
-    # Remove one round from each active item of player, removing if reaches 0
+def update_effects(players):
+    # Remove one round from each active effect of player, removing if reaches 0
     for player in players:
-        cursor.execute("SELECT id, duration FROM active_item WHERE player_id = %s", (player["id"],))
-        for item in cursor.fetchall():
-            if item[1] - 1 <= 0:
-                # Delete active item from table
-                cursor.execute("DELETE FROM active_item WHERE player_id = %s and id = %s", (player["id"], item[0]))
+        cursor.execute("SELECT id, duration FROM active_effect WHERE player_id = %s", (player["id"],))
+        for effect in cursor.fetchall():
+            if effect[1] - 1 <= 0:
+                # Delete active effect from table
+                cursor.execute("DELETE FROM active_effect WHERE player_id = %s and id = %s", (player["id"], effect[0]))
             else:
-                # Lower the duration of active item
-                cursor.execute("UPDATE active_item SET duration = %s WHERE id = %s", (item[1] - 1, item[0]))
+                # Lower the duration of active effect
+                cursor.execute("UPDATE active_effect SET duration = %s WHERE id = %s", (effect[1] - 1, effect[0]))
