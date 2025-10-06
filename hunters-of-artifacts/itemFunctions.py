@@ -7,6 +7,8 @@ def handle_items(item_name, player):
         return player_locator(player), 0
     elif item_name == "Magical Stopwatch":
         return magical_stopwatch()
+    elif item_name == "Energy Drink":
+        return energy_drink()
     else:
         print(f"Item {item_name} has no function!")
         return False
@@ -19,7 +21,7 @@ def extra_ticket_check(price, distance, player):
         if item[0] == "Extra Ticket":
             print(f"\nDistance of flight: {distance}km")
 
-            if distance > 2500: # 2500 is placeholder for now
+            if distance > 1000: # 1000 is placeholder for now
                 print("Distance of flight is too high to use extra ticket.")
                 return price
 
@@ -86,6 +88,17 @@ def magical_stopwatch():
     choice = None
     while choice not in ("y", "n", "yes", "no"):
         print("Do you want to use the magical stopwatch? (y/n)")
+        choice = input("")
+
+    if choice in ("y", "yes"):
+        return True, -1
+    else:
+        return False, 0
+
+def energy_drink():
+    choice = None
+    while choice not in ("y", "n", "yes", "no"):
+        print("Do you want to drink the energy drink? (y/n)")
         choice = input("")
 
     if choice in ("y", "yes"):

@@ -18,9 +18,10 @@
   - Currently travelling is too cheap, it should have a slight curve in price (further you go, exponentially more expensive to travel)
 
 # Notes
-You need to have an .env file in game's root directory. Here is what .env file should look like:
-
-```
-user=root
-password=password
-```
+- Run the databaseFixer before launching new versions of the software, always start a new game after this as well.
+- Run the game in terminal to have the previous rounds and turns be cleared. This ensures fairness and clearer display.
+- You need to have an .env file in game's root directory. Here is what .env file should look like:
+    ```
+    user=root
+    password=password
+    ```
