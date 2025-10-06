@@ -2,6 +2,7 @@ from sqlConnection import *
 from classes import *
 from itemDictionary import *
 from geopy.distance import geodesic
+import random
 
 # Runs at program start
 def game_initialization():
@@ -188,15 +189,49 @@ def check_travel(new_location, player):
     # Calculate ticket price
     price = 0.4 * distance
     price = round(price, 2)
-    # is user allowed to travel? (True or False)
-    can_go = player["co2_budget"] >= price
-    return {
+    # Make price_events dictionary
+    price_events = {
+        "event1": [1.15, "Heavy winds, 15 % increase in flight cost"],
+        "event2": [1.30, "Snow storm, 30 % increase in flight cost"],
+        "event3": [0.85, "Favourable winds, 15 % decrease in flight cost"],
+        "event4": [0.70, "Ticket discount, 30 % decrease in flight cost"],
+    }
+    # Price_event
+    price_event = False
+    price_event_chance = random.randint(0, 100)
+    if price_event_chance >= 50:
+        price_event = True
+        what_event = random.randint(1, 4)
+        price_modifier = price_events[f"event{what_event}"][0]
+        event_price = price * price_modifier
+        if what_event == 1:
+            print("There are heavy winds, your ticket cost is increased by 15%.")
+        elif what_event == 2:
+            print("There is a snow storm, your ticket price is increased by 30%.")
+        elif what_event == 3:
+            print("The winds are favourable, your ticket price is decreased by 15%.")
+        elif what_event == 4:
+            print("You get a ticket discount, your ticket price is decreased by 30%.")
+    # is user allowed to travel, when no event? (True or False)
+    if price_event == False:
+        can_go = player["co2_budget"] >= price
+        return {
         "can_travel": can_go,
         "price": price,
         "distance": distance,
         "departure": departure,
         "destination": destination
     }
+    # is user allowed to travel, when event active? (True or False)
+    elif price_event == True:
+        can_go = player["co2_budget"] >= event_price
+        return {
+            "can_travel": can_go,
+            "price": event_price,
+            "distance": distance,
+            "departure": departure,
+            "destination": destination
+        }
 
 # Travel to a new location
 def travel(new_location, player, price):
