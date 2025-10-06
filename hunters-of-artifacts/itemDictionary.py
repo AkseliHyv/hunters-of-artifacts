@@ -13,7 +13,7 @@ item_dictionary = {
     "Player Locator": {
         "description": "Locate other player's location",
         "usable": True,
-        "duration": 3
+        "duration": 0
     },
 }
 

@@ -285,10 +285,7 @@ def show_items(player):
     for item in items:
         i += 1
         player_item_dict[i] = item[0]
-        if item[1] > 1:
-            print(f"{i} - {item[1]} {item[0]}s")
-        else:
-            print(f"{i} - {item[0]}")
+        print(f"{i} - {item[1]}x {item[0]}: {item_dictionary[item[0]]['description']}")
 
     # While loop to get user input
     finished = False
@@ -320,9 +317,16 @@ def show_items(player):
                     cursor.execute("INSERT INTO active_item (item_name, player_id, duration) VALUES (%s, %s, %s)",
                         (item_name, player["id"], item_dictionary[item_name]["duration"])
                     )
+
                 # Player has item, add to duration instead
                 else:
                     cursor.execute("UPDATE active_item SET duration = %s WHERE id = %s", (result[0][1] + item_dictionary[item_name]["duration"], result[0][0],))
+
+                print("") # Padding
+                used_item = handle_items(item_name, player)
+
+                if used_item is None or used_item is False:
+                    return
 
                 # Remove item from stored items in database
                 cursor.execute(
