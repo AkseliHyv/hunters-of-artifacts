@@ -1,6 +1,16 @@
 from sqlConnection import *
 from itemDictionary import *
 
+# Main handler for usable items
+def handle_items(item_name, player):
+    if item_name == "Player Locator":
+        return player_locator(player), 0
+    elif item_name == "Magical Stopwatch":
+        return magical_stopwatch()
+    else:
+        print(f"Item {item_name} has no function!")
+        return False
+
 # Type: Unusable
 def extra_ticket_check(price, distance, player):
     # Check if player has extra ticket
@@ -33,3 +43,52 @@ def extra_ticket_check(price, distance, player):
 
     # No item found
     return price
+
+def player_locator(player):
+    # Get and list players
+    cursor.execute("SELECT screen_name FROM game")
+    print("Which player do you want to locate?")
+    (i, user_id) = (0, 0)
+    print(f"{i} - Cancel")
+    for name in cursor.fetchall():
+        if name[0] == player["screen_name"]: user_id = i
+        i += 1
+        print(f"{i} - {name[0]}")
+
+    # Ask which to locate
+    choice = None
+    while choice is None or choice not in range(1, i + 1):
+        try:
+            choice = int(input(""))
+            if choice == 0: return False
+            if choice - 1 == user_id:
+                print("Can't locate yourself!")
+                choice = None
+        except ValueError:
+            print("Invalid choice.")
+
+    # Get player's data
+    cursor.execute("""
+                   SELECT airport.name, airport.ident, game.screen_name
+                   FROM airport
+                   JOIN game ON airport.ident = game.location
+                   WHERE game.id = %s
+                """, (choice - 1,))
+
+    player_data = cursor.fetchone()
+
+    print(f"""{player_data[2]}:
+    Airport: {player_data[0]}
+    ICAO of Airport: {player_data[1]}""")
+    return True
+
+def magical_stopwatch():
+    choice = None
+    while choice not in ("y", "n", "yes", "no"):
+        print("Do you want to use the magical stopwatch? (y/n)")
+        choice = input("")
+
+    if choice in ("y", "yes"):
+        return True, -1
+    else:
+        return False, 0
