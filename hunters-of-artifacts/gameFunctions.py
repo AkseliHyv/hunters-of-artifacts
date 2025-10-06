@@ -1,3 +1,4 @@
+from itemFunctions import *
 from sqlConnection import *
 from classes import *
 from itemDictionary import *
@@ -149,6 +150,11 @@ def check_travel(new_location, player):
         (new_location,)
     )
     destination = cursor.fetchone()
+
+    # Check if validation exists
+    if destination is None:
+        return None
+
     # Convert it into dictionary
     destination = {
         "ident": destination[0],
@@ -156,9 +162,6 @@ def check_travel(new_location, player):
         "latitude_deg": destination[2],
         "longitude_deg": destination[3],
     }
-    # Check if validation exists
-    if destination is None:
-        return None
     # Fetch departure airport
     cursor.execute(
         """
@@ -180,20 +183,12 @@ def check_travel(new_location, player):
     # Calculate distance of travel between two airports by coordinates
     distance = geodesic((departure["latitude_deg"], departure["longitude_deg"]), (destination["latitude_deg"], destination["longitude_deg"])).km
     distance = round(distance, 2)
-    # Calculate ticket price
-    has_extra_ticket = False
-    cursor.execute("SELECT item_name FROM active_item WHERE player_id = %s", (player["id"],))
-    for item in cursor.fetchall():
-        if item[0] == "Extra Ticket":
-            has_extra_ticket = True
-            break
 
-    if has_extra_ticket:
-        print("Due to your extra ticket, the flight is completely free!")
-        price = 0
-    else:
-        price = 0.4 * distance
-        price = round(price, 2)
+    price = 0.4 * distance
+    price = round(price, 2)
+
+    price = extra_ticket_check(price, distance, player)
+
     # is user allowed to travel? (True or False)
     can_go = player["co2_budget"] >= price
     return {
@@ -233,12 +228,16 @@ def handle_travel(player):
               f"Account balance: {player['co2_budget']}€\n"
               f"Ticket price: {check['price']}€\n"
               f"Distance: {check['distance']}km\n")
+
         # Prevent user from travelling if it is not possible
         if check["can_travel"] == False:
             print("You can't take this flight")
             continue
+
         confirm = input(f"Would you like to take this flight? (y/n)\n")
         if confirm != "y":
+            # Return ticket
+            cursor.execute("INSERT INTO item (name, player_id) VALUES ('Extra Ticket', %s)", (player["id"],))
             continue
         travel(new_location, player, check["price"])
         print(f"Successfully traveled to {new_location}!\n"

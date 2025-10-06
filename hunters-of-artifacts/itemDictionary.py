@@ -1,9 +1,9 @@
 # Key is name, value is list that contains description [0] and effect [1]
 item_dictionary = {
     "Extra Ticket": {
-        "description": "Gives you one free flight without paying money.",
-        "usable": True,
-        "duration": 1
+        "description": "Allows flights under 2500km to be taken for free.",
+        "usable": False,
+        "duration": 0
     },
     "Bribery Card": {
         "description": "Use connections to bypass an obstacle.",
