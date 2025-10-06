@@ -5,15 +5,15 @@ item_dictionary = {
         "usable": False,
         "duration": 0
     },
-    "Bribery Card": {
-        "description": "Use connections to bypass an obstacle.",
-        "usable": True,
-        "duration": 1
-    },
     "Player Locator": {
         "description": "Locate other player's location",
         "usable": True,
         "duration": 0
     },
+    "Magical Stopwatch": {
+        "description": "Gives an extra move for 3 turns",
+        "usable": True,
+        "duration": 2 # This is actually 2 due to the way that the move addition is made.
+    }
 }
 

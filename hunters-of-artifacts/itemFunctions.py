@@ -4,7 +4,12 @@ from itemDictionary import *
 # Main handler for usable items
 def handle_items(item_name, player):
     if item_name == "Player Locator":
-        return player_locator(player)
+        return player_locator(player), 0
+    elif item_name == "Magical Stopwatch":
+        return magical_stopwatch()
+    else:
+        print(f"Item {item_name} has no function!")
+        return False
 
 # Type: Unusable
 def extra_ticket_check(price, distance, player):
@@ -76,3 +81,14 @@ def player_locator(player):
     Airport: {player_data[0]}
     ICAO of Airport: {player_data[1]}""")
     return True
+
+def magical_stopwatch():
+    choice = None
+    while choice not in ("y", "n", "yes", "no"):
+        print("Do you want to use the magical stopwatch? (y/n)")
+        choice = input("")
+
+    if choice in ("y", "yes"):
+        return True, -1
+    else:
+        return False, 0
