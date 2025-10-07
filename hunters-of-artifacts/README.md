@@ -1,11 +1,8 @@
 # Current Implementations
 - Travelling mechanics
   - Player can travel to different airports
-- Items
-  - 3 different items with unique effects:
-    - Extra Ticket: Lets you move for free if the distance of travel would be less or equal to 2500km
-    - Player Locator: Can be used to reveal any player's location once
-    - Magical Stopwatch: Can be used to gain an extra move for the next 3 turns
+- Items with unique effects
+- Exploring and getting events
 
 # TODO
 - Exploration mechanics

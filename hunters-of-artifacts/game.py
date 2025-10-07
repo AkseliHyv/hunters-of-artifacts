@@ -10,6 +10,16 @@ game_ended = False
 
 # --- Main Game Loop ---
 while not game_ended:
+
+    # Check for end condition
+    if data['game_data']["round"] > data['game_data']["max_round"]:
+        os.system('cls' if os.name == 'nt' else 'clear')
+        print("Game Over")
+        input("Press Enter to continue...")
+        game_ended = True
+        get_results(data)
+        game_ended = True
+
     # Iterate over players, starting at the one whose turn it is
     for player in data["player_data"]:
         if int(player["id"]) != int(data['game_data']["player_turn"]):
@@ -55,9 +65,3 @@ while not game_ended:
     data['game_data']["round"] += 1
     update_effects(data['player_data'])
     update_game_data(data)
-
-    # Check for end condition
-    if data['game_data']["round"] > data['game_data']["max_round"]:
-        print("Game Over")
-        get_results()
-        game_ended = True
