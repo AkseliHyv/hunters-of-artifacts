@@ -160,7 +160,7 @@ def calculate_travel_price(departure, destination):
                         (destination["latitude_deg"], destination["longitude_deg"])).km
     distance = round(distance, 2)
     # Calculate ticket price
-    price = 0.4 * distance
+    price = (distance ** 1.25) * 0.2
     price = round(price, 2)
     return price, distance
 
