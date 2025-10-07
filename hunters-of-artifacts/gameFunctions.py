@@ -154,10 +154,24 @@ def update_game_data(data):
     cursor.execute("UPDATE game_information SET round = %s, player_turn = %s, moves = %s",
                    (data['game_data']["round"], data['game_data']["player_turn"], data['game_data']["moves"]))
 
-# Check if a player can travel to a location
+def calculate_travel_price(departure, destination):
+    # Calculate distance of travel between two airports by coordinates
+    distance = geodesic((departure["latitude_deg"], departure["longitude_deg"]),
+                        (destination["latitude_deg"], destination["longitude_deg"])).km
+    distance = round(distance, 2)
+    # Calculate ticket price
+    price = 0.4 * distance
+    price = round(price, 2)
+    return price, distance
+
+# Check if a player can travel to a location.
+# Returns None if something is incorrect
+# Otherwise returns a dictionary with travel information
 def check_travel(new_location, player):
     # Validate new location
     if not isinstance(new_location, str) or len(new_location) != 4:
+        return None
+    if new_location == player["location"]:
         return None
     # Fetch destination airport
     cursor.execute(
@@ -198,13 +212,9 @@ def check_travel(new_location, player):
         "latitude_deg": departure[2],
         "longitude_deg": departure[3],
     }
-    # Calculate distance of travel between two airports by coordinates
-    distance = geodesic((departure["latitude_deg"], departure["longitude_deg"]), (destination["latitude_deg"], destination["longitude_deg"])).km
-    distance = round(distance, 2)
 
-    price = (distance ** 1.25) * 0.2
-    price = round(price, 2)
-
+    # calculate price
+    price, distance = calculate_travel_price(departure, destination)
     price = extra_ticket_check(price, distance, player)
 
     # is user allowed to travel? (True or False)
@@ -216,6 +226,20 @@ def check_travel(new_location, player):
         "departure": departure,
         "destination": destination
     }
+
+# Handle airport search
+def find_airports(player, option):
+    low, high = 0, 0
+    if isinstance(option, int):
+        low = max(option - 200, 0)
+        high = max(option + 200, 400)
+    elif option == "closest":
+        low = 0
+        high = 400
+    elif option == "furthest":
+        low = player["co2_budget"] - 400
+        high = player["co2_budget"]
+    return list_airports(player, (low, high))
 
 # Travel to a new location
 def travel(new_location, player, price, distance):
@@ -230,35 +254,120 @@ def travel(new_location, player, price, distance):
 def handle_travel(player):
     # Loop until user successfully travels somewhere or cancels this action
     while True:
-        new_location = input("Where would you like to go? (ICAO/cancel)\n")
-        if new_location.lower() == "cancel":
+        option = input(f"\nYou are currently located in {player['location']}. Please choose an option (Option number/cancel):\n1. Closest airports\n2. Farthest airports\n3. Airports by distance\n4. Travel by ICAO\n")
+        if option == "1": # List closest airports a player can travel to
+            find_airports(player, "closest")
+        elif option == "2": # List furthest airports a player can travel to
+            find_airports(player, "furthest")
+        elif option == "3": # List airports by distance
+            while True:
+                distance = input("\nEnter distance (Distance in km/cancel): ")
+                if distance.lower() == "cancel":
+                    break
+                try:
+                    find_airports(player, int(distance))
+                except ValueError:
+                    print("Invalid input. Enter a number or cancel.")
+                break
+        elif option == "4": # Travel to an airport
+            while True:
+                new_location = input("\nWhere would you like to go? (ICAO/Option number/cancel)\n")
+                if new_location.lower() == "cancel":
+                    break
+                if new_location == player["location"]:
+                    print("You can't travel to an airport you are currently at.")
+                    continue
+                # Fetch travel information
+                check = check_travel(new_location, player)
+                # check is None if something went wrong
+                if check is None:
+                    print("Invalid input. Try again.")
+                    continue
+                print(f"\nTicket:\n"
+                      f"Departure: {check['departure']['ident']} - {check['departure']['name']}\n"
+                      f"Destination: {check['destination']['ident']} - {check['destination']['name']}\n"
+                      f"Account balance: {player['co2_budget']}€\n"
+                      f"Ticket price: {check['price']}€\n"
+                      f"Distance: {check['distance']}km\n")
+
+                # Prevent user from travelling if it is not possible
+                if check["can_travel"] == False:
+                    print("You can't take this flight")
+                    continue
+
+                confirm = input(f"Would you like to take this flight? (yes/no)\n")
+                if confirm != "yes":
+                    continue
+                travel(new_location, player, check["price"], check["distance"])
+                print(f"Successfully traveled to {new_location}!\n"
+                      f"New account balance: {player['co2_budget']}€")
+                input("Press Enter to continue...")
+                return 1
+        else:
             return 0
-        # Fetch travel information
-        check = check_travel(new_location, player)
-        # check is None if something went wrong
-        if check is None:
-            print("Invalid input. Try again.")
-            continue
-        print(f"\nTicket:\n"
-              f"Departure: {check['departure']['ident']} - {check['departure']['name']}\n"
-              f"Destination: {check['destination']['ident']} - {check['destination']['name']}\n"
-              f"Account balance: {player['co2_budget']}€\n"
-              f"Ticket price: {check['price']}€\n"
-              f"Distance: {check['distance']}km\n")
 
-        # Prevent user from travelling if it is not possible
-        if check["can_travel"] == False:
-            print("You can't take this flight")
-            continue
+def list_airports(player, range_km):
+    min_km, max_km = range_km
 
-        confirm = input(f"Would you like to take this flight? (yes/no)\n")
-        if confirm != "yes":
-            continue
-        travel(new_location, player, check["price"], check["distance"])
-        print(f"Successfully traveled to {new_location}!\n"
-              f"New account balance: {player['co2_budget']}€")
-        input("Press Enter to continue...")
-        return 1
+    cursor.execute(
+        """
+        SELECT airport.latitude_deg AS player_latitude_deg, airport.longitude_deg AS player_longitude_deg
+        FROM game
+        INNER JOIN airport ON game.location = airport.ident
+        WHERE game.id = %s
+        """,
+        (player["id"],)
+    )
+    player_latitude_deg, player_longitude_deg = cursor.fetchone()
+
+    query = """
+    SELECT 
+        ident,
+        name,
+        latitude_deg,
+        longitude_deg,
+        (
+            6371 * ACOS(
+                COS(RADIANS(%s)) 
+                * COS(RADIANS(latitude_deg)) 
+                * COS(RADIANS(longitude_deg) - RADIANS(%s)) 
+                + SIN(RADIANS(%s)) 
+                * SIN(RADIANS(latitude_deg))
+            )
+        ) AS distance_km
+    FROM airport
+    WHERE (
+        6371 * ACOS(
+            COS(RADIANS(%s)) 
+            * COS(RADIANS(latitude_deg)) 
+            * COS(RADIANS(longitude_deg) - RADIANS(%s)) 
+            + SIN(RADIANS(%s)) 
+            * SIN(RADIANS(latitude_deg))
+        )
+    ) BETWEEN %s AND %s AND type = 'large_airport' AND scheduled_service = 'yes'
+    ORDER BY distance_km;
+    """
+
+    params = (
+        player_latitude_deg, player_longitude_deg, player_latitude_deg, # first distance calc
+        player_latitude_deg, player_longitude_deg, player_latitude_deg, # repeat for WHERE
+        min_km, max_km
+    )
+
+    cursor.execute(query, params)
+
+    airport_columns = [desc[0] for desc in cursor.description]
+    # player_data is a list of dictionaries
+    results = [dict(zip(airport_columns, row)) for row in cursor.fetchall()]
+
+    print(f"\nFound {len(results)} airports between {min_km}-{max_km} km:")
+
+    for airport in results:
+        distance = geodesic((player_latitude_deg, player_longitude_deg),
+                            (airport["latitude_deg"], airport["longitude_deg"])).km
+        distance = round(distance, 2)
+        print(f"{airport['ident']} - {airport['name']}, {distance}km")
+    input("Press Enter to continue...")
 
 # Handle player turn option selection
 def handle_choice(player_choice, player, data):
