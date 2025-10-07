@@ -261,7 +261,7 @@ def handle_travel(player):
         elif option == "3": # List airports by distance
             while True:
                 distance = input("\nEnter distance (Distance in km/cancel): ")
-                if distance == "cancel":
+                if distance.lower() == "cancel":
                     break
                 try:
                     find_airports(player, int(distance))
