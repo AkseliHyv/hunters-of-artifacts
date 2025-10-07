@@ -14,7 +14,7 @@ while not game_ended:
         choice = None
         while moves != 0:
             choice = None
-            print(f"\n{player['screen_name']}'s turn ({moves} moves left):\n 1 - Info\n 2 - Explore\n 3 - Search airports\n 4 - Travel\n 5 - Items\n 6 - Quit Game")
+            print(f"\n{player['screen_name']}'s turn ({moves} moves left):\n 1 - Info\n 2 - Explore\n 3 - Travel\n 4 - Items\n 5 - Quit Game")
             while choice is None or choice not in ("1", "2", "3", "4", "5"):
                 choice = input()
                 print("")

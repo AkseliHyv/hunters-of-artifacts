@@ -186,6 +186,20 @@ def check_travel(new_location, player):
         "destination": destination
     }
 
+# Handle airport search
+def find_airports(player, option):
+    low, high = 0, 0
+    if isinstance(option, int):
+        low = max(option - 200, 0)
+        high = max(option + 200, 400)
+    elif option == "closest":
+        low = 0
+        high = 400
+    elif option == "furthest":
+        low = player["co2_budget"] - 400
+        high = player["co2_budget"]
+    return list_airports(player, (low, high))
+
 # Travel to a new location
 def travel(new_location, player, price):
     # Round the price first to the precision of 2 decimals
@@ -200,33 +214,51 @@ def travel(new_location, player, price):
 def handle_travel(player):
     # Loop until user successfully travels somewhere or cancels this action
     while True:
-        new_location = input("Where would you like to go? (ICAO/cancel)\n")
-        if new_location == "cancel":
+        option = input(f"\nYou are currently located in {player['location']}. Please choose an option (Option number/cancel):\n1. Closest airports\n2. Farthest airports\n3. Airports by distance\n4. Travel by ICAO\n")
+        if option == "1":
+            find_airports(player, "closest")
+        elif option == "2":
+            find_airports(player, "furthest")
+        elif option == "3":
+            while True:
+                distance = input("\nEnter distance (Distance in km/cancel): ")
+                if distance == "cancel":
+                    break
+                try:
+                    find_airports(player, int(distance))
+                except ValueError:
+                    print("Invalid input. Enter a number or cancel.")
+                break
+        elif option == "4":
+            new_location = input("Where would you like to go? (ICAO/Option number/cancel)\n")
+            if new_location == "cancel":
+                return 0
+            # Fetch travel information
+            check = check_travel(new_location, player)
+            # check is None if something went wrong
+            if check is None:
+                print("Invalid input. Try again.")
+                continue
+            print(f"\nTicket:\n"
+                  f"Departure: {check['departure']['ident']} - {check['departure']['name']}\n"
+                  f"Destination: {check['destination']['ident']} - {check['destination']['name']}\n"
+                  f"Account balance: {player['co2_budget']}€\n"
+                  f"Ticket price: {check['price']}€\n"
+                  f"Distance: {check['distance']}km\n")
+            # Prevent user from travelling if it is not possible
+            if check["can_travel"] == False:
+                print("You can't take this flight")
+                continue
+            confirm = input(f"Would you like to take this flight? (y/n)\n")
+            if confirm != "y":
+                continue
+            travel(new_location, player, check["price"])
+            print(f"Successfully traveled to {new_location}!\n"
+                  f"New account balance: {player['co2_budget']}€")
+            input("Press Enter to continue...")
+            return 1
+        else:
             return 0
-        # Fetch travel information
-        check = check_travel(new_location, player)
-        # check is None if something went wrong
-        if check is None:
-            print("Invalid input. Try again.")
-            continue
-        print(f"\nTicket:\n"
-              f"Departure: {check['departure']['ident']} - {check['departure']['name']}\n"
-              f"Destination: {check['destination']['ident']} - {check['destination']['name']}\n"
-              f"Account balance: {player['co2_budget']}€\n"
-              f"Ticket price: {check['price']}€\n"
-              f"Distance: {check['distance']}km\n")
-        # Prevent user from travelling if it is not possible
-        if check["can_travel"] == False:
-            print("You can't take this flight")
-            continue
-        confirm = input(f"Would you like to take this flight? (y/n)\n")
-        if confirm != "y":
-            continue
-        travel(new_location, player, check["price"])
-        print(f"Successfully traveled to {new_location}!\n"
-              f"New account balance: {player['co2_budget']}€")
-        input("Press Enter to continue...")
-        return 1
 
 def list_airports(player, range_km):
     min_km, max_km = range_km
@@ -282,31 +314,14 @@ def list_airports(player, range_km):
     # player_data is a list of dictionaries
     results = [dict(zip(airport_columns, row)) for row in cursor.fetchall()]
 
-    print(f"Found {len(results)} airports between {min_km}-{max_km} km:")
+    print(f"\nFound {len(results)} airports between {min_km}-{max_km} km:")
 
     for airport in results:
         distance = geodesic((player_latitude_deg, player_longitude_deg),
                             (airport["latitude_deg"], airport["longitude_deg"])).km
         distance = round(distance, 2)
         print(f"{airport['ident']} - {airport['name']}, {distance}km")
-
-# Handle airport search
-def search_airports_handler(player):
-    while True:
-        range = input('Choose a range in km ("500-750"): ')
-        try:
-            parts = range.split("-")
-            if len(parts) != 2:
-                print('Format must be like "500-750"')
-            low = int(parts[0].strip())
-            high = int(parts[1].strip())
-
-            if low >= high:
-                raise ValueError("Low must be less than high")
-            return list_airports(player, (low, high))
-        except ValueError as e:
-            print(f"Beeble meep! Invalid input: {e}")
-            print('Try again, like "500-1200" 👽')
+    input("Press Enter to continue...")
 
 # Handle player turn option selection
 def handle_choice(player_choice, player):
@@ -320,14 +335,11 @@ def handle_choice(player_choice, player):
         print("2")
         return 1
     elif player_choice == "3":
-        search_airports_handler(player)
-        return 0
-    elif player_choice == "4":
         return handle_travel(player)
-    elif player_choice == "5":
+    elif player_choice == "4":
         show_items(player)
         return 0
-    elif player_choice == "6":
+    elif player_choice == "5":
         while choice is None or choice not in ("1", "2"):
             choice = input("Are you sure you want to quit?\nGame last saved start of this round.\n 1 - Yes\n 2 - No\n")
         if choice == "1": exit(0)
