@@ -61,12 +61,19 @@ def game_creation():
         # Ask luck modifier
         try:
             if modifier is None:
-                modifier = int(input("Luck modifier? (default is 1 for 20 rounds, type 0 to exit program): "))
+                modifier = int(input("Game modifier? (default is 1, higher = faster game with rarer events sooner, type 0 to exit program):\n"))
+
+                if modifier == 0:
+                    exit(0)
+
+                if modifier < 1:
+                    print("Modifier must be atleast 1")
+                    modifier = None
+                    continue
+
         except ValueError:
             print("Modifier must be an integer")
             continue
-        if modifier == 0:
-            exit(0)
 
         # Ask names for players
         for i in range(player_amount):
@@ -194,7 +201,7 @@ def check_travel(new_location, player):
     distance = geodesic((departure["latitude_deg"], departure["longitude_deg"]), (destination["latitude_deg"], destination["longitude_deg"])).km
     distance = round(distance, 2)
 
-    price = (distance ** 1.1) * 0.4
+    price = (distance ** 1.25) * 0.2
     price = round(price, 2)
 
     price = extra_ticket_check(price, distance, player)
@@ -223,7 +230,7 @@ def handle_travel(player):
     # Loop until user successfully travels somewhere or cancels this action
     while True:
         new_location = input("Where would you like to go? (ICAO/cancel)\n")
-        if new_location == "cancel":
+        if new_location.lower() == "cancel":
             return 0
         # Fetch travel information
         check = check_travel(new_location, player)
@@ -243,10 +250,8 @@ def handle_travel(player):
             print("You can't take this flight")
             continue
 
-        confirm = input(f"Would you like to take this flight? (y/n)\n")
-        if confirm != "y":
-            # Return ticket
-            cursor.execute("INSERT INTO item (name, player_id) VALUES ('Extra Ticket', %s)", (player["id"],))
+        confirm = input(f"Would you like to take this flight? (yes/no)\n")
+        if confirm != "yes":
             continue
         travel(new_location, player, check["price"], check["distance"])
         print(f"Successfully traveled to {new_location}!\n"

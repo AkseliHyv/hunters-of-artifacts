@@ -25,14 +25,14 @@ def extra_ticket_check(price, distance, player):
                 print("Distance of flight is too high to use extra ticket.")
                 return price
 
-            print("You have an extra ticket, do you want to use it? (y/n)")
-            print(f"Extra Ticket: {item_dictionary['Extra Ticket']['description']}")
-
             # Ask player if they want to use it
             choice = None
-            while choice not in {"y", "n", "yes", "no"}:
-                if choice is not None: print("Invalid choice.")
-                choice = input("")
+            while choice not in {"yes", "no"}:
+                if choice is not None: print("Invalid choice.\n")
+                print("You have an extra ticket, do you want to use it? (yes/no)")
+                print(f"Extra Ticket: {item_dictionary['Extra Ticket']['description']}")
+                print("Warning! You wont get the ticket back even if you cancel the flight!")
+                choice = input("").lower()
 
             if choice == "n" or choice == "no": # Dont use
                 # Return price
@@ -86,19 +86,21 @@ def player_locator(player):
 
 def magical_stopwatch():
     choice = None
-    while choice not in ("y", "n", "yes", "no"):
-        print("Do you want to use the magical stopwatch? (y/n)")
-        choice = input("")
+    while choice not in ("yes", "no"):
+        if choice is not None: print("Invalid choice.\n")
+        print("Do you want to use the magical stopwatch? (yes/no)")
+        choice = input("").lower()
 
-    if choice in ("y", "yes"):
+    if choice in ("yes"):
         return True, -1
     else:
         return False, 0
 
 def energy_drink():
     choice = None
-    while choice not in ("y", "n", "yes", "no"):
-        print("Do you want to drink the energy drink? (y/n)")
+    while choice not in ("yes", "no"):
+        if choice is not None: print("Invalid choice.\n")
+        print("Do you want to drink the energy drink? (yes/no)")
         choice = input("")
 
     if choice in ("y", "yes"):
