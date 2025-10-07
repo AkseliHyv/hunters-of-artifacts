@@ -3,6 +3,7 @@ from sqlConnection import *
 from exploreEvents import *
 from itemDictionary import *
 from geopy.distance import geodesic
+import time
 
 # Runs at program start
 def game_initialization():
@@ -298,12 +299,18 @@ def show_items(player):
     i = 1
     for item in items:
         (name, count) = (item[0], item[1])
-        item_data = item_dictionary[name]
         player_item_dict[i] = name
-        line = f""" {i}. {count}x {name}:
-        - {item_data["description"]}
-        - {item_data["rarity"]}\n"""
-        full_text += line
+        try:
+            item_data = item_dictionary[name]
+            line = f""" {i}. {count}x {name}:
+            - {item_data["description"]}
+            - {item_data["rarity"]}\n"""
+            full_text += line
+        except KeyError:
+            line = f""" {i}. {count}x {name}:
+            - This item has malformed. Do not use it
+            - Error\n"""
+            full_text += line
         i += 1
 
     # While loop to handle user input
@@ -369,8 +376,68 @@ def show_items(player):
         return turns_taken
 
 # Calculate points at end of game
-def get_results():
-    print("Everyone is a winner or something (not implemented)")
+def get_results(data):
+    # Create point dictionary for players
+    players_dict = {}
+    for player in data["player_data"]:
+        players_dict[player["screen_name"]] = 0
+
+    print("\nLet's see who wins!")
+    time.sleep(2)
+
+    point_index = 0
+    while point_index < 4:
+        os.system('cls' if os.name == 'nt' else 'clear')
+        # Print the score after each point addition
+        print("Scores:")
+        for player in players_dict:
+            print(f"{player}: {players_dict[player]} points")
+        print("")
+
+        # Money category
+        if point_index == 0:
+            print("Category 1: Current Balance")
+            winner = ""
+            most_money = -1
+            for player in data["player_data"]:
+                print(f"{player['screen_name']}: {player['co2_budget']}€")
+                if player["co2_budget"] > most_money:
+                    most_money = player["co2_budget"]
+                    winner = player["screen_name"]
+            print(f"\nWinner of this category is {winner}!")
+            players_dict[winner] += 1
+
+        # Travelled category
+        if point_index == 1:
+            print("Category 2: Total Distance Travelled")
+            winner = ""
+            most_travelled = -1
+            for player in data["player_data"]:
+                print(f"{player['screen_name']}: {player['co2_consumed']}km")
+                if player["co2_consumed"] > most_travelled:
+                    most_travelled = player["co2_consumed"]
+                    winner = player["screen_name"]
+            print(f"\nWinner of this category is {winner}!")
+            players_dict[winner] += 1
+
+        # Artifacts collected
+        if point_index == 2:
+            print("Category 3: Artifacts Held")
+            for player in data["player_data"]:
+                cursor.execute("SELECT count(*) FROM item WHERE player_id = %s and rarity = 'artifact' GROUP BY rarity", (player["id"],))
+                artifacts = cursor.fetchone()
+                if artifacts == None: artifacts = [0,]
+                print(f"{player['screen_name']}: {artifacts[0]}x Artifacts")
+                players_dict[player["screen_name"]] += artifacts[0]
+
+        if point_index == 3:
+            print(f"Congratulations {max(players_dict, key=players_dict.get)}, you won!")
+
+        input("Press Enter to continue...")
+        point_index += 1
+
+    # quit game
+    exit(0)
 
 def update_effects(players):
     # Remove one round from each active effect of player, removing if reaches 0

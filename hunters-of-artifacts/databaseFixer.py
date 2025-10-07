@@ -1,6 +1,10 @@
 import mysql.connector
 from sqlConnection import *
 
+cursor.execute("DELETE FROM goal")
+cursor.execute("DELETE FROM goal_reached")
+cursor.execute("DELETE FROM game")
+
 # Drop tables if they exist (order matters because of foreign keys)
 cursor.execute("DROP TABLE IF EXISTS active_effect")
 cursor.execute("DROP TABLE IF EXISTS active_item")
@@ -26,7 +30,8 @@ cursor.execute("""
 CREATE TABLE item (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
-    player_id VARCHAR(40) NOT NULL
+    player_id VARCHAR(40) NOT NULL,
+    rarity VARCHAR(255) NOT NULL
 )
 """)
 # Fix charset/collation for player_id
@@ -47,10 +52,6 @@ cursor.execute("ALTER TABLE active_effect MODIFY player_id VARCHAR(40) CHARACTER
 cursor.execute("""
 ALTER TABLE item
 ADD CONSTRAINT fk_item_player FOREIGN KEY (player_id) REFERENCES game(id)
-""")
-cursor.execute("""
-ALTER TABLE active_item
-ADD CONSTRAINT fk_activeitem_player FOREIGN KEY (player_id) REFERENCES game(id)
 """)
 cursor.execute("""
 ALTER TABLE active_effect
