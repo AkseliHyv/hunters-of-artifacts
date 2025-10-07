@@ -6,6 +6,12 @@ item_dictionary = {
         "duration": 0,
         "rarity": "common"
     },
+    "Energy Drink": {
+        "description": "Grants +1 move for this turn.",
+        "usable": True,
+        "duration": 0,
+        "rarity": "common"
+    },
 
     # RARES
     "Extra Ticket": {
@@ -14,11 +20,11 @@ item_dictionary = {
         "duration": 0,
         "rarity": "rare"
     },
-    "Energy Drink": {
-        "description": "Grants +1 move for this turn.",
+    "Gambler's Lucky Coin": {
+        "description": "50% chance to give +2 moves, 50% chance for -1 moves for 2 turns",
         "usable": True,
         "duration": 0,
-        "rarity": "rare"
+        "rarity": "epic"
     },
 
     # EPICS
@@ -34,17 +40,17 @@ item_dictionary = {
         "duration": 2,  # Actually 2 due to move addition
         "rarity": "epic"
     },
-    "Gambler's Lucky Coin": {
-        "description": "50% chance to give +2 moves, 50% chance for -1 moves for 2 turns",
-        "usable": True,
-        "duration": 0,
-        "rarity": "epic"
-    },
 
     # LEGENDARIES
     "Finnicky Teleporter": {
         "description": "65% chance to teleport you to entered location, 35% chance to explode and skip your next turn.",
         "usable": True,
+        "duration": 0,
+        "rarity": "legendary"
+    },
+    "Suspicious Package": {
+        "description": "While you feel an urge to hold onto it, you have no longer have a desire to open it. Usage unknown.",
+        "usable": False,
         "duration": 0,
         "rarity": "legendary"
     },
