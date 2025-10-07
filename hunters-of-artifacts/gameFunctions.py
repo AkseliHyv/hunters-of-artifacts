@@ -126,12 +126,24 @@ def update_game_data(data):
 
     cursor.execute("UPDATE game_information SET round = %s", (data.game_data[0][0],))
 
+def calculate_travel_price(departure, destination):
+    # Calculate distance of travel between two airports by coordinates
+    distance = geodesic((departure["latitude_deg"], departure["longitude_deg"]),
+                        (destination["latitude_deg"], destination["longitude_deg"])).km
+    distance = round(distance, 2)
+    # Calculate ticket price
+    price = 0.4 * distance
+    price = round(price, 2)
+    return price, distance
+
 # Check if a player can travel to a location.
 # Returns None if something is incorrect
 # Otherwise returns a dictionary with travel information
 def check_travel(new_location, player):
     # Validate new location
     if not isinstance(new_location, str) or len(new_location) != 4:
+        return None
+    if new_location == player["location"]:
         return None
     # Fetch destination airport
     cursor.execute(
@@ -170,13 +182,8 @@ def check_travel(new_location, player):
         "latitude_deg": departure[2],
         "longitude_deg": departure[3],
     }
-    # Calculate distance of travel between two airports by coordinates
-    distance = geodesic((departure["latitude_deg"], departure["longitude_deg"]), (destination["latitude_deg"], destination["longitude_deg"])).km
-    distance = round(distance, 2)
-    # Calculate ticket price
-    price = 0.4 * distance
-    price = round(price, 2)
     # is user allowed to travel? (True or False)
+    price, distance = calculate_travel_price(departure, destination)
     can_go = player["co2_budget"] >= price
     return {
         "can_travel": can_go,
@@ -215,11 +222,11 @@ def handle_travel(player):
     # Loop until user successfully travels somewhere or cancels this action
     while True:
         option = input(f"\nYou are currently located in {player['location']}. Please choose an option (Option number/cancel):\n1. Closest airports\n2. Farthest airports\n3. Airports by distance\n4. Travel by ICAO\n")
-        if option == "1":
+        if option == "1": # List closest airports a player can travel to
             find_airports(player, "closest")
-        elif option == "2":
+        elif option == "2": # List furthest airports a player can travel to
             find_airports(player, "furthest")
-        elif option == "3":
+        elif option == "3": # List airports by distance
             while True:
                 distance = input("\nEnter distance (Distance in km/cancel): ")
                 if distance == "cancel":
@@ -229,34 +236,38 @@ def handle_travel(player):
                 except ValueError:
                     print("Invalid input. Enter a number or cancel.")
                 break
-        elif option == "4":
-            new_location = input("Where would you like to go? (ICAO/Option number/cancel)\n")
-            if new_location == "cancel":
-                return 0
-            # Fetch travel information
-            check = check_travel(new_location, player)
-            # check is None if something went wrong
-            if check is None:
-                print("Invalid input. Try again.")
-                continue
-            print(f"\nTicket:\n"
-                  f"Departure: {check['departure']['ident']} - {check['departure']['name']}\n"
-                  f"Destination: {check['destination']['ident']} - {check['destination']['name']}\n"
-                  f"Account balance: {player['co2_budget']}€\n"
-                  f"Ticket price: {check['price']}€\n"
-                  f"Distance: {check['distance']}km\n")
-            # Prevent user from travelling if it is not possible
-            if check["can_travel"] == False:
-                print("You can't take this flight")
-                continue
-            confirm = input(f"Would you like to take this flight? (y/n)\n")
-            if confirm != "y":
-                continue
-            travel(new_location, player, check["price"])
-            print(f"Successfully traveled to {new_location}!\n"
-                  f"New account balance: {player['co2_budget']}€")
-            input("Press Enter to continue...")
-            return 1
+        elif option == "4": # Travel to an airport
+            while True:
+                new_location = input("\nWhere would you like to go? (ICAO/Option number/cancel)\n")
+                if new_location == "cancel":
+                    break
+                if new_location == player["location"]:
+                    print("You can't travel to an airport you are currently at.")
+                    continue
+                # Fetch travel information
+                check = check_travel(new_location, player)
+                # check is None if something went wrong
+                if check is None:
+                    print("Invalid input. Try again.")
+                    continue
+                print(f"\nTicket:\n"
+                      f"Departure: {check['departure']['ident']} - {check['departure']['name']}\n"
+                      f"Destination: {check['destination']['ident']} - {check['destination']['name']}\n"
+                      f"Account balance: {player['co2_budget']}€\n"
+                      f"Ticket price: {check['price']}€\n"
+                      f"Distance: {check['distance']}km\n")
+                # Prevent user from travelling if it is not possible
+                if check["can_travel"] == False:
+                    print("You can't take this flight")
+                    continue
+                confirm = input(f"Would you like to take this flight? (y/n)\n")
+                if confirm != "y":
+                    continue
+                travel(new_location, player, check["price"])
+                print(f"Successfully traveled to {new_location}!\n"
+                      f"New account balance: {player['co2_budget']}€")
+                input("Press Enter to continue...")
+                return 1
         else:
             return 0
 
@@ -298,7 +309,7 @@ def list_airports(player, range_km):
             + SIN(RADIANS(%s)) 
             * SIN(RADIANS(latitude_deg))
         )
-    ) BETWEEN %s AND %s AND type = 'large_airport'
+    ) BETWEEN %s AND %s AND type = 'large_airport' AND scheduled_service = 'yes'
     ORDER BY distance_km;
     """
 
