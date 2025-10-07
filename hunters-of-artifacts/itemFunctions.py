@@ -1,0 +1,109 @@
+from sqlConnection import *
+from itemDictionary import *
+
+# Main handler for usable items
+def handle_items(item_name, player):
+    if item_name == "Player Locator":
+        return player_locator(player), 0
+    elif item_name == "Magical Stopwatch":
+        return magical_stopwatch()
+    elif item_name == "Energy Drink":
+        return energy_drink()
+    else:
+        print(f"Item {item_name} has no function!")
+        return False
+
+# Type: Unusable
+def extra_ticket_check(price, distance, player):
+    # Check if player has extra ticket
+    cursor.execute("SELECT name, id FROM item WHERE player_id = %s", (player["id"],))
+    for item in cursor.fetchall():
+        if item[0] == "Extra Ticket":
+            print(f"\nDistance of flight: {distance}km")
+
+            if distance > 1000: # 1000 is placeholder for now
+                print("Distance of flight is too high to use extra ticket.")
+                return price
+
+            # Ask player if they want to use it
+            choice = None
+            while choice not in {"yes", "no"}:
+                if choice is not None: print("Invalid choice.\n")
+                print("You have an extra ticket, do you want to use it? (yes/no)")
+                print(f"Extra Ticket: {item_dictionary['Extra Ticket']['description']}")
+                print("Warning! You wont get the ticket back even if you cancel the flight!")
+                choice = input("").lower()
+
+            if choice == "n" or choice == "no": # Dont use
+                # Return price
+                return price
+            else:
+                # Remove ticket from items
+                cursor.execute("DELETE FROM item WHERE id = %s", (item[1],))
+                # Set price to new price
+                return 0
+
+    # No item found
+    return price
+
+def player_locator(player):
+    # Get and list players
+    cursor.execute("SELECT screen_name FROM game")
+    print("Which player do you want to locate?")
+    (i, user_id) = (0, 0)
+    print(f"{i} - Cancel")
+    for name in cursor.fetchall():
+        if name[0] == player["screen_name"]: user_id = i
+        i += 1
+        print(f"{i} - {name[0]}")
+
+    # Ask which to locate
+    choice = None
+    while choice is None or choice not in range(1, i + 1):
+        try:
+            choice = int(input(""))
+            if choice == 0: return False
+            if choice - 1 == user_id:
+                print("Can't locate yourself!")
+                choice = None
+        except ValueError:
+            print("Invalid choice.")
+
+    # Get player's data
+    cursor.execute("""
+                   SELECT airport.name, airport.ident, game.screen_name
+                   FROM airport
+                   JOIN game ON airport.ident = game.location
+                   WHERE game.id = %s
+                """, (choice - 1,))
+
+    player_data = cursor.fetchone()
+
+    print(f"""{player_data[2]}:
+    Airport: {player_data[0]}
+    ICAO of Airport: {player_data[1]}""")
+    return True
+
+def magical_stopwatch():
+    choice = None
+    while choice not in ("yes", "no"):
+        if choice is not None: print("Invalid choice.\n")
+        print("Do you want to use the magical stopwatch? (yes/no)")
+        choice = input("").lower()
+
+    if choice in ("yes"):
+        return True, -1
+    else:
+        return False, 0
+
+def energy_drink():
+    choice = None
+    while choice not in ("yes", "no"):
+        if choice is not None: print("Invalid choice.\n")
+        print("Do you want to drink the energy drink? (yes/no)")
+        choice = input("")
+
+    if choice in ("y", "yes"):
+        return True, -1
+    else:
+        return False, 0
