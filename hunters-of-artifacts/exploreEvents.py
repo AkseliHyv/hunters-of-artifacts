@@ -1,5 +1,8 @@
 from sqlConnection import *
 from events.common_events import *
+from events.rare_events import *
+from events.epic_events import *
+from itemFunctions import *
 import math
 import random
 
@@ -24,6 +27,9 @@ def explore_event_handler(player, data):
     else:
         max_roll = 100
 
+    # Check if player has hidden terminal pass
+    moves_taken = hidden_pass_check(player)
+
     # Roll for event rarity, modifier is to balance rarity with game length
     roll = 0
     for i in range(0, int(modifier)):
@@ -32,13 +38,13 @@ def explore_event_handler(player, data):
             roll = reroll
 
     if roll <= common: # Common event
-        return common_event_handler(player, data)
+        return common_event_handler(player, data, moves_taken)
 
     elif roll <= rare: # Rare event
-        return 0
+        return rare_event_handler(player, data, moves_taken)
 
     elif roll <= epic: # Epic event
-        return 0
+        return epic_event_handler(player, data, moves_taken)
 
     elif roll <= legendary: # Legendary event
         return 0

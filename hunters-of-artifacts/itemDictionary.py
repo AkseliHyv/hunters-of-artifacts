@@ -21,10 +21,10 @@ item_dictionary = {
         "rarity": "rare"
     },
     "Gambler's Lucky Coin": {
-        "description": "50% chance to give +2 moves, 50% chance for -1 moves for 2 turns",
+        "description": "50% chance to give +1 moves for 3 turns, 50% chance for -1 moves for 2 turns",
         "usable": True,
-        "duration": 0,
-        "rarity": "epic"
+        "duration": 0, # Added separately due to the nature of the item
+        "rarity": "rare"
     },
 
     # EPICS
