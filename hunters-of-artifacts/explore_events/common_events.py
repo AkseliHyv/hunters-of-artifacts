@@ -1,10 +1,9 @@
 from sqlConnection import *
+from itemDictionary import *
 import random
 
-def common_event_handler(player, data):
-    # Roll on event type
+def common_event_handler(player, data, moves_taken):
     roll = random.randint(1, 4)
-    moves_taken = 1
 
     if roll == 1:
         # Hidden Terminal Pass encounter
@@ -16,11 +15,12 @@ def common_event_handler(player, data):
 
         if choice == "yes":
             if random.random() < 0.75:  # 75% chance of success
-                cursor.execute("INSERT INTO item (name, player_id, rarity) VALUES (%s, %s, %s)", ("Hidden Terminal Pass", player["id"], "common"))
-                print("\nSuccess! You obtained a Hidden Terminal Pass.")
+                for i in range(2):
+                    cursor.execute("INSERT INTO item (name, player_id, rarity) VALUES (%s, %s, %s)", ("Hidden Terminal Pass", player["id"], item_dictionary["Hidden Terminal Pass"]["rarity"]))
+                print("\nSuccess! You obtained some Hidden Terminal Passes!")
             else:
                 if random.random() < 0.5:
-                    print("\nFailed the hack. Nothing gained.")
+                    print("\nFailed the hack.")
                 else:
                     print("\nYou were stopped by security! You were detained for the rest of the turn.")
                     moves_taken = 1000 # Ridiculous return amount to ensure moves go to 0 or under
@@ -41,8 +41,8 @@ def common_event_handler(player, data):
                 print(f"\nYou picked up {amount}€!")
             else:
                 amount = -100
-                print("""\nThe original owner of the money showed 
-                up and accused you of stealing! you were fined 100€""")
+                print("\nThe original owner of the money showed up and accused you of stealing!\nYou were fined 100€")
+
             player['co2_budget'] += amount
         else:
             print("\nYou ignored the cash and walked away.")
@@ -58,11 +58,10 @@ def common_event_handler(player, data):
         if choice == "yes":
             outcome = random.random()
             if outcome < 0.95:
-                gained = 400
-                player['co2_budget'] += gained
-                print(f"\nYou found ${gained} inside!")
+                print(f"\nYou found 400€ inside!")
+                player['co2_budget'] += 400
             else:
-                cursor.execute("INSERT INTO item (name, player_id, rarity) VALUES (%s, %s, %s)", ("Suspicious Package", player["id"], "legendary"))
+                cursor.execute("INSERT INTO item (name, player_id, rarity) VALUES (%s, %s, %s)", ("Suspicious Package", player["id"], item_dictionary["Suspicious Package"]["rarity"]))
                 print("\nAs you reach for the package, you\nfeel an overwhelming desire to hold onto it.")
                 print("\nYou take the package.")
         else:
@@ -73,14 +72,14 @@ def common_event_handler(player, data):
         choice = None
         while choice not in ("yes", "no"):
             if choice is not None: print("Invalid input.\n")
-            print("A vendor offers an Energy Drink for $400. Buy it? (yes/no)")
+            print("A vendor offers an Energy Drink for 400€. Buy it? (yes/no)")
             choice = input().lower()
 
         if choice == "yes":
             if player['co2_budget'] >= 400:
                 player['co2_budget'] -= 400
                 cursor.execute("INSERT INTO item (name, player_id, rarity) VALUES (%s, %s, %s)",
-                               ("Energy Drink", player["id"], "rare"))
+                               ("Energy Drink", player["id"], item_dictionary["Energy Drink"]["rarity"]))
                 print("\nYou bought an Energy Drink.")
             else:
                 print("\nYou don't have enough money to buy it.")

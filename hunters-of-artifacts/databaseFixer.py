@@ -1,11 +1,11 @@
 import mysql.connector
 from sqlConnection import *
 
-cursor.execute("DELETE FROM goal")
 cursor.execute("DELETE FROM goal_reached")
+cursor.execute("DELETE FROM goal")
 cursor.execute("DELETE FROM game")
 
-# Drop tables if they exist (order matters because of foreign keys)
+# Drop tables if they exist
 cursor.execute("DROP TABLE IF EXISTS active_effect")
 cursor.execute("DROP TABLE IF EXISTS active_item")
 cursor.execute("DROP TABLE IF EXISTS item")
