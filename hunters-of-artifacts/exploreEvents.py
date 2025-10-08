@@ -17,6 +17,11 @@ def explore_event_handler(player, data):
     distance_multiplier = max(player["co2_consumed"] // 2000, 1)
     modifier = data['game_data']['modifier'] * distance_multiplier
 
+    # Check for prism artifact
+    cursor.execute("SELECT count(*) FROM item WHERE player_id = %s and name = 'Prism of Possibilities'", (player["id"],))
+    if cursor.fetchone()[0] > 0:
+        modifier += 3
+
     # Caps for events based on distance travelled
     if player["co2_consumed"] < 1250 / data['game_data']['modifier']:
         max_roll = 70

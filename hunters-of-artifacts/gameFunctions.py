@@ -163,7 +163,7 @@ def update_game_data(data):
     cursor.execute("UPDATE game_information SET round = %s, player_turn = %s, moves = %s",
                    (data['game_data']["round"], data['game_data']["player_turn"], data['game_data']["moves"]))
 
-def calculate_travel_price(departure, destination):
+def calculate_travel_price(departure, destination, player):
     # Calculate distance of travel between two airports by coordinates
     distance = geodesic((departure["latitude_deg"], departure["longitude_deg"]),
                         (destination["latitude_deg"], destination["longitude_deg"])).km
@@ -171,6 +171,12 @@ def calculate_travel_price(departure, destination):
     # Calculate ticket price
     price = (distance ** 1.25) * 0.2
     price = round(price, 2)
+
+    # Check for air barons ledger
+    cursor.execute("SELECT count(*) FROM item WHERE player_id = %s and name = %s", (player["id"], "The Air Baron's Ledger"))
+    if cursor.fetchone()[0] > 0:
+        price = round(price / 1.3, 2)
+
     return price, distance
 
 # Check if a player can travel to a location.
@@ -223,7 +229,7 @@ def check_travel(new_location, player):
     }
 
     # calculate price
-    price, distance = calculate_travel_price(departure, destination)
+    price, distance = calculate_travel_price(departure, destination, player)
     price = extra_ticket_check(price, distance, player)
 
     # is user allowed to travel? (True or False)
@@ -571,6 +577,18 @@ def update_effects(players):
                 # Lower the duration of active effect
                 cursor.execute("UPDATE active_effect SET duration = %s WHERE id = %s", (effect[1] - 1, effect[0]))
 
+def apply_artifacts(players):
+    # Add duration for each artifact in each players possession
+    for player in players:
+        cursor.execute("SELECT name FROM item WHERE player_id = %s and rarity = 'artifact'", (player["id"],))
+        artifacts = cursor.fetchall()
+
+        if artifacts is None:
+            continue
+
+        for artifact in artifacts:
+            cursor.execute("INSERT INTO active_effect (effect_name, duration, player_id) VALUES (%s, %s, %s)", (artifact[0], 0, player["id"]))
+
 # For debug players
 def debug_initialization(id):
     # Give 10 of each item
@@ -578,11 +596,12 @@ def debug_initialization(id):
         for i in range(10):
             cursor.execute("INSERT INTO item (name, player_id, rarity) VALUES (%s, %s, %s)", (item_name, id, item_data["rarity"]))
 
-def player_moves_calc(player_id):
+# Initialize player's turn, and return how many moves they will have
+def initialize_player_turn(player):
     # Set default moves amount
     moves = 2
 
-    cursor.execute("SELECT effect_name FROM active_effect WHERE player_id = %s", (player_id,))
+    cursor.execute("SELECT effect_name FROM active_effect WHERE player_id = %s", (player["id"],))
     for effect in cursor.fetchall():
         # Check for Magical Stopwatch
         if effect[0] == "Magical Stopwatch":
@@ -595,5 +614,13 @@ def player_moves_calc(player_id):
         # Check for Gambler's Lucky Coin Failure
         if effect[0] == "Gambler's Lucky Coin Failure":
             moves -= 1
+
+        # Check for Chrono Locket
+        if effect[0] == "Chrono Locket":
+            moves += 1
+
+        # Check for Vault of Infinite Wealth
+        if effect[0] == "Vault of Infinite Wealth":
+            player["co2_budget"] += 750
 
     return moves

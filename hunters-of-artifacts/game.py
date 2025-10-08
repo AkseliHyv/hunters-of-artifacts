@@ -47,13 +47,14 @@ while not game_ended:
             update_game_data(data)
 
         # Set next player's turn (wrap around if last player)
-        next_id = (int(player["id"]) + 1) % len(data['player_data'])
-        moves = player_moves_calc(next_id)
+        next_player = data['player_data'][(int(player["id"]) + 1) % len(data['player_data'])]
+        moves = initialize_player_turn(next_player)
 
-        data["game_data"]["player_turn"] = next_id
+        data["game_data"]["player_turn"] = next_player["id"]
         data["game_data"]["moves"] = moves
 
     # --- End of Round Updates ---
     data['game_data']["round"] += 1
     update_effects(data['player_data'])
+    apply_artifacts(data['player_data'])
     update_game_data(data)
