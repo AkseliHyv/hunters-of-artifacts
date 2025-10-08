@@ -50,7 +50,7 @@ def legendary_event_handler(player, data, moves_taken):
             print("\nYou decide not to mess with the briefcase.")
 
     elif roll == 3:
-        #Corporate Data Vault
+        #Data Vault
         print("You find a high-security server room still powered deep underground.")
         choice = None
         while choice not in ("yes", "no"):
@@ -72,7 +72,7 @@ def legendary_event_handler(player, data, moves_taken):
             print("\nYou walk away, leaving the server untouched.")
 
     elif roll == 4:
-        # Abandoned Space Pod
+        #Abandoned Space Pod
         print("You find a half-buried escape pod in a scrapyard, its lights still flickering faintly.")
         choice = None
         while choice not in ("yes", "no"):
@@ -95,7 +95,7 @@ def legendary_event_handler(player, data, moves_taken):
             print("\nYou leave the pod alone.")
 
     elif roll == 5:
-        # Time Capsule
+        #Time Capsule
         print("You uncover a sealed time capsule marked 'Open in 2200'.")
         choice = None
         while choice not in ("yes", "no"):
