@@ -370,12 +370,31 @@ def list_airports(player, range_km):
         print(f"{airport['ident']} - {airport['name']}, {distance}km")
     input("Press Enter to continue...")
 
+def handle_info(player):
+    print(f"\nYour information:\nLocation: {player['location']}\nMoney: ${player['co2_budget']}\nTravelled: {player['co2_consumed']}km")
+    cursor.execute(
+        """
+        SELECT item.id, item.name, item.player_id, game.screen_name, item.rarity
+        FROM item
+        JOIN game ON item.player_id = game.id
+        WHERE item.rarity = 'artifact'
+        """
+    )
+    # converting into a list of dictionaries
+    item_columns = [desc[0] for desc in cursor.description]
+    items = [dict(zip(item_columns, row)) for row in cursor.fetchall()]
+    print("\nPlayers have the following artefacts:")
+    if len(items) == 0:
+        print("No artefacts found")
+    for item in items:
+        print(f"{item['screen_name']} - {item['item_count']}x {item['name']}")
+    input("\nPress Enter to continue...")
+
 # Handle player turn option selection
 def handle_choice(player_choice, player, data):
     choice = None
     if player_choice == "1": # Info
-        print(f"Location: {player['location']}\nMoney: ${player['co2_budget']}\nTravelled: {player['co2_consumed']}km")
-        input("Press Enter to continue...")
+        handle_info(player)
         return 0
     elif player_choice == "2": # Explore
         explore_event_handler(player, data)
