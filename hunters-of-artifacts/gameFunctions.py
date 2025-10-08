@@ -166,7 +166,7 @@ def update_game_data(data):
 def calculate_travel_price(departure, destination, player):
     # Calculate distance of travel between two airports by coordinates
     distance = geodesic((departure["latitude_deg"], departure["longitude_deg"]),
-                        (destination["latitude_deg"], destination["longitude_deg"])).
+                        (destination["latitude_deg"], destination["longitude_deg"]))
     distance = round(distance, 2)
 
     # Calculate ticket price
@@ -390,10 +390,14 @@ def handle_info(player):
     print(f"\nYour information:\nLocation: {player['location']}\nMoney: {player['co2_budget']}€\nTravelled: {player['co2_consumed']}km")
     cursor.execute(
         """
-        SELECT item.id, item.name, item.player_id, game.screen_name, item.rarity
+        SELECT 
+            game.screen_name,
+            item.name,
+            COUNT(*) AS item_count
         FROM item
         JOIN game ON item.player_id = game.id
         WHERE item.rarity = 'artifact'
+        GROUP BY item.player_id, game.screen_name, item.name
         """
     )
     # converting into a list of dictionaries
