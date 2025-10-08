@@ -98,10 +98,19 @@ def game_creation():
         i = -1
         for player in players:
             i = i + 1
+
+            if player == "debug":
+                money = 1000000
+            else:
+                money = 1000
+
             cursor.execute(
                 "INSERT INTO game(co2_consumed, co2_budget, id, location, screen_name) VALUES (%s, %s, %s, %s, %s)",
-                (0, 5000, i, "EFHK", player)
+                (0, money, i, "EFHK", player)
             )
+
+            if player == "debug":
+                debug_initialization(i)
 
         finished = True
 
@@ -377,8 +386,7 @@ def handle_choice(player_choice, player, data):
         input("Press Enter to continue...")
         return 0
     elif player_choice == "2": # Explore
-        explore_event_handler(player, data)
-        return 1
+        return explore_event_handler(player, data)
     elif player_choice == "3": # Travel
         return handle_travel(player)
     elif player_choice == "4": # Items
@@ -422,6 +430,9 @@ def show_items(player):
             full_text += line
         i += 1
 
+    return handle_item_usage(player, player_item_dict, full_text)
+
+def handle_item_usage(player, player_items, full_text):
     # While loop to handle user input
     while True:
         print('\n'+full_text)
@@ -438,7 +449,7 @@ def show_items(player):
             return 0
 
         # Check if selected item is in list
-        item_name = player_item_dict.get(action)
+        item_name = player_items.get(action)
         if item_name is None:
             print("Invalid choice.")
             continue
@@ -559,3 +570,10 @@ def update_effects(players):
             else:
                 # Lower the duration of active effect
                 cursor.execute("UPDATE active_effect SET duration = %s WHERE id = %s", (effect[1] - 1, effect[0]))
+
+# For debug players
+def debug_initialization(id):
+    # Give 10 of each item
+    for item_name, item_data in item_dictionary.items():
+        for i in range(10):
+            cursor.execute("INSERT INTO item (name, player_id, rarity) VALUES (%s, %s, %s)", (item_name, id, item_data["rarity"]))

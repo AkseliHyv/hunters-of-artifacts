@@ -13,38 +13,66 @@ def handle_items(item_name, player):
         print(f"Item {item_name} has no function!")
         return False
 
-# Type: Unusable
 def extra_ticket_check(price, distance, player):
     # Check if player has extra ticket
-    cursor.execute("SELECT name, id FROM item WHERE player_id = %s", (player["id"],))
-    for item in cursor.fetchall():
-        if item[0] == "Extra Ticket":
-            print(f"\nDistance of flight: {distance}km")
+    cursor.execute("SELECT id FROM item WHERE player_id = %s and name = 'Extra Ticket' LIMIT 1", (player["id"],))
+    response = cursor.fetchone()
 
-            if distance > 1000: # 1000 is placeholder for now
-                print("Distance of flight is too high to use extra ticket.")
-                return price
+    if response is not None and len(response) > 0:
+        print(f"\nDistance of flight: {distance}km")
 
-            # Ask player if they want to use it
-            choice = None
-            while choice not in {"yes", "no"}:
-                if choice is not None: print("Invalid choice.\n")
-                print("You have an extra ticket, do you want to use it? (yes/no)")
-                print(f"Extra Ticket: {item_dictionary['Extra Ticket']['description']}")
-                print("Warning! You wont get the ticket back even if you cancel the flight!")
-                choice = input("").lower()
+        if distance > 1000: # 1000 is placeholder for now
+            print("Distance of flight is too high to use extra ticket.")
+            return price
 
-            if choice == "n" or choice == "no": # Dont use
-                # Return price
-                return price
-            else:
-                # Remove ticket from items
-                cursor.execute("DELETE FROM item WHERE id = %s", (item[1],))
-                # Set price to new price
-                return 0
+        # Ask player if they want to use it
+        choice = None
+        while choice not in {"yes", "no"}:
+            if choice is not None: print("Invalid choice.\n")
+            print("You have an extra ticket, do you want to use it? (yes/no)")
+            print(f"Extra Ticket: {item_dictionary['Extra Ticket']['description']}")
+            print("Warning! You wont get the ticket back even if you cancel the flight!")
+            choice = input("").lower()
+
+        if choice == "n" or choice == "no": # Dont use
+            # Return price
+            return price
+        else:
+            # Remove ticket from items
+            cursor.execute("DELETE FROM item WHERE id = %s", (response[0],))
+            # Set price to new price
+            return 0
 
     # No item found
     return price
+
+def hidden_pass_check(player):
+    # Check if player has hidden pass
+    cursor.execute("SELECT id FROM item WHERE player_id = %s and name = 'Hidden Terminal Pass' LIMIT 1", (player["id"],))
+    response = cursor.fetchone()
+
+    if response is not None and len(response) > 0:
+        # Ask player if they want to use it
+        choice = None
+        while choice not in {"yes", "no"}:
+            if choice is not None: print("Invalid choice.\n")
+            print("You have a hidden terminal pass, do you want to use it? (yes/no)")
+            print(f"Hidden Terminal Pass: {item_dictionary['Hidden Terminal Pass']['description']}")
+            choice = input("").lower()
+
+        print("") # Padding
+
+        if choice == "no": # Dont use
+            # Return base movement cost
+            return 1
+        else:
+            # Remove pass from items
+            cursor.execute("DELETE FROM item WHERE id = %s", (response[0],))
+            # Set move cost to 0
+            return 0
+
+    # No item found
+    return 1
 
 def player_locator(player):
     # Get and list players
