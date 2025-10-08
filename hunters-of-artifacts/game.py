@@ -18,7 +18,6 @@ while not game_ended:
         input("Press Enter to continue...")
         game_ended = True
         get_results(data)
-        game_ended = True
 
     # Iterate over players, starting at the one whose turn it is
     for player in data["player_data"]:
@@ -49,14 +48,7 @@ while not game_ended:
 
         # Set next player's turn (wrap around if last player)
         next_id = (int(player["id"]) + 1) % len(data['player_data'])
-        moves = 2
-
-        # Check for Magical Stopwatch
-        cursor.execute("SELECT effect_name FROM active_effect WHERE player_id = %s", (next_id,))
-        for effect in cursor.fetchall():
-            if effect[0] == "Magical Stopwatch":
-                moves += 1
-                break
+        moves = player_moves_calc(next_id)
 
         data["game_data"]["player_turn"] = next_id
         data["game_data"]["moves"] = moves

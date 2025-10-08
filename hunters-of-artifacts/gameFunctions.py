@@ -577,3 +577,23 @@ def debug_initialization(id):
     for item_name, item_data in item_dictionary.items():
         for i in range(10):
             cursor.execute("INSERT INTO item (name, player_id, rarity) VALUES (%s, %s, %s)", (item_name, id, item_data["rarity"]))
+
+def player_moves_calc(player_id):
+    # Set default moves amount
+    moves = 2
+
+    cursor.execute("SELECT effect_name FROM active_effect WHERE player_id = %s", (player_id,))
+    for effect in cursor.fetchall():
+        # Check for Magical Stopwatch
+        if effect[0] == "Magical Stopwatch":
+            moves += 1
+
+        # Check for Gambler's Lucky Coin
+        if effect[0] == "Gambler's Lucky Coin":
+            moves += 1
+
+        # Check for Gambler's Lucky Coin Failure
+        if effect[0] == "Gambler's Lucky Coin Failure":
+            moves -= 1
+
+    return moves

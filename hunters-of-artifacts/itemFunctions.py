@@ -9,6 +9,8 @@ def handle_items(item_name, player):
         return magical_stopwatch()
     elif item_name == "Energy Drink":
         return energy_drink()
+    elif item_name == "Gambler's Lucky Coin":
+        return gamblers_coin(player)
     else:
         print(f"Item {item_name} has no function!")
         return False
@@ -131,7 +133,53 @@ def energy_drink():
         print("Do you want to drink the energy drink? (yes/no)")
         choice = input("")
 
-    if choice in ("y", "yes"):
+    if choice in ("yes"):
         return True, -1
     else:
         return False, 0
+
+def gamblers_coin(player):
+    # Ask choice
+    choice = None
+    while choice not in ("yes", "no"):
+        if choice is not None: print("Invalid choice.\n")
+        print("Do you want to flip the Gambler's Lucky Coin? (yes/no)")
+        choice = input("")
+
+    # Cancelled usage
+    if choice not in ("yes"):
+        return False, 0
+
+    # Get roll
+    if random.random() < 0.5:
+        # Success
+        cursor.execute("SELECT id FROM active_effect WHERE player_id = %s and effect_name = 'Gambler's Lucky Coin")
+        response = cursor.fetchone()
+
+        if response is None:
+            # Add the effect
+            cursor.execute("""INSERT INTO active_effect (effect_name, duration, player_id) VALUES (%s, %s, %s)""",
+                           ("Gambler's Lucky Coin", 2, player["id"]) # Unique implementation, 2 not 3
+        else:
+            # Add onto existing effect
+            cursor.execute("UPDATE active_effect SET duration = (SELECT duration FROM active_effect WHERE id = %s) + 2 WHERE id = %s", (response[0], response[0]))
+
+        # Give move for this round and use item
+        return True, -1
+    else:
+        # Failure
+        cursor.execute("SELECT id FROM active_effect WHERE player_id = %s and effect_name = 'Gambler's Lucky Coin")
+        response = cursor.fetchone()
+
+        if response is None:
+            # Add failure effect
+            cursor.execute("""INSERT INTO active_effect (effect_name, duration, player_id) VALUES (%s, %s, %s)""",
+                           ("Gambler's Lucky Coin Failure", 1, player["id"])  # Unique implementation, 1 not 2
+        else:
+            # Add onto existing effect
+            cursor.execute(
+                "UPDATE active_effect SET duration = (SELECT duration FROM active_effect WHERE id = %s) + 1 WHERE id = %s",
+                (response[0], response[0]))
+
+        # Take move from this round and use item
+        return True, 1

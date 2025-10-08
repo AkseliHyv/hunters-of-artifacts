@@ -17,12 +17,12 @@ def epic_event_handler(player, data, moves_taken):
         if choice == "yes":
             if player['co2_budget'] >= 1000:
                 outcome = random.random()
-                if outcome < 0.6:
+                if outcome < 0.7:
                     player['co2_budget'] -= 1000
                     print("\nYou win the bid: it’s a Magical Stopwatch.")
                     cursor.execute("INSERT INTO item (name, player_id, rarity) VALUES (%s, %s, %s)",
                                    ("Magical Stopwatch", player["id"], item_dictionary["Magical Stopwatch"]["rarity"]))
-                elif outcome < 0.9:
+                elif outcome < 0.95:
                     print("\nYou lose the bid.")
                 else:
                     player['co2_budget'] -= 1000
@@ -94,16 +94,28 @@ def epic_event_handler(player, data, moves_taken):
                 response = cursor.fetchone()
 
                 if response is not None and response[0] > 0:
-                    print(f"\nHe notices your package, and offers an extremely precious looking item for it.")
-
+                    # Get all artifacts
                     artifacts = []
                     for item_name, item_data in item_dictionary.items():
                         if item_data["rarity"] == "artifact":
                             artifacts.append(item_name)
 
-                    artifact = random.choice(artifacts)
-                    print(f"You look at the item he gave you. It's an artifact!\nGained the artifact '{artifact}'.")
-                    cursor.execute("INSERT INTO item (name, player_id, rarity) VALUES (%s, %s, %s)", (artifact, player["id"], item_dictionary[artifact]["rarity"]))
+                    cursor.execute("SELECT name FROM item WHERE rarity = 'artifact' and player_id = %s", (player["id"],))
+                    response = cursor.fetchone()
+
+                    # Remove owned artifacts from loot pool
+                    for artifact in artifacts:
+                        if artifact in response:
+                            artifacts.remove(artifact)
+
+                    if len(artifacts) == 0:
+                        print("\nHe offers you a package containing 1750€ without saying a word.")
+                        player["co2_budget"] += 1750
+                    else:
+                        print(f"\nHe notices your package, and offers an extremely precious looking item for it.")
+                        artifact = random.choice(artifacts)
+                        print(f"You look at the item he gave you. It's an artifact!\nGained the artifact '{artifact}'.")
+                        cursor.execute("INSERT INTO item (name, player_id, rarity) VALUES (%s, %s, %s)", (artifact, player["id"], item_dictionary[artifact]["rarity"]))
                 else:
                     print("\nHe offers you a package containing 1750€ without saying a word.")
                     player["co2_budget"] += 1750

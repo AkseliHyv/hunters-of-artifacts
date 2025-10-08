@@ -1,7 +1,7 @@
 from sqlConnection import *
-from events.common_events import *
-from events.rare_events import *
-from events.epic_events import *
+from explore_events.common_events import *
+from explore_events.rare_events import *
+from explore_events.epic_events import *
 from itemFunctions import *
 import math
 import random
