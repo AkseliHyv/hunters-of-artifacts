@@ -43,7 +43,7 @@ item_dictionary = {
 
     # LEGENDARIES
     "Finnicky Teleporter": { # Implemented
-        "description": "75% chance to teleport you to entered location, 35% chance to explode and skip your next turn.",
+        "description": "75% chance to teleport you to entered location, 25% chance to explode and skip your next turn.",
         "usable": True,
         "duration": 0,
         "rarity": "legendary"

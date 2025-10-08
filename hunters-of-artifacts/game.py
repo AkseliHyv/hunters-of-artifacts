@@ -56,5 +56,4 @@ while not game_ended:
     # --- End of Round Updates ---
     data['game_data']["round"] += 1
     update_effects(data['player_data'])
-    apply_artifacts(data['player_data'])
     update_game_data(data)

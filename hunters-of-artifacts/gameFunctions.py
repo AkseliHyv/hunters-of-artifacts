@@ -577,17 +577,17 @@ def update_effects(players):
                 # Lower the duration of active effect
                 cursor.execute("UPDATE active_effect SET duration = %s WHERE id = %s", (effect[1] - 1, effect[0]))
 
-def apply_artifacts(players):
-    # Add duration for each artifact in each players possession
-    for player in players:
-        cursor.execute("SELECT name FROM item WHERE player_id = %s and rarity = 'artifact'", (player["id"],))
-        artifacts = cursor.fetchall()
+def apply_artifacts(player):
+    # Add duration for each artifact in players possession
+    cursor.execute("SELECT name FROM item WHERE player_id = %s and rarity = 'artifact' GROUP BY name", (player["id"],))
+    artifacts = cursor.fetchall()
 
-        if artifacts is None:
-            continue
+    # If no artifacts, quit
+    if artifacts is None:
+        return
 
-        for artifact in artifacts:
-            cursor.execute("INSERT INTO active_effect (effect_name, duration, player_id) VALUES (%s, %s, %s)", (artifact[0], 0, player["id"]))
+    for artifact in artifacts:
+        cursor.execute("INSERT INTO active_effect (effect_name, duration, player_id) VALUES (%s, %s, %s)", (artifact[0], 0, player["id"]))
 
 # For debug players
 def debug_initialization(id):
@@ -598,9 +598,13 @@ def debug_initialization(id):
 
 # Initialize player's turn, and return how many moves they will have
 def initialize_player_turn(player):
+    # Apply player's artifacts
+    apply_artifacts(player)
+
     # Set default moves amount
     moves = 2
 
+    # Check for each active effect
     cursor.execute("SELECT effect_name FROM active_effect WHERE player_id = %s", (player["id"],))
     for effect in cursor.fetchall():
         # Check for Magical Stopwatch
