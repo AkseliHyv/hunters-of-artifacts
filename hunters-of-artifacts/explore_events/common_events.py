@@ -15,11 +15,12 @@ def common_event_handler(player, data, moves_taken):
 
         if choice == "yes":
             if random.random() < 0.75:  # 75% chance of success
-                cursor.execute("INSERT INTO item (name, player_id, rarity) VALUES (%s, %s, %s)", ("Hidden Terminal Pass", player["id"], item_dictionary["Hidden Terminal Pass"]["rarity"]))
-                print("\nSuccess! You obtained a Hidden Terminal Pass.")
+                for i in range(2):
+                    cursor.execute("INSERT INTO item (name, player_id, rarity) VALUES (%s, %s, %s)", ("Hidden Terminal Pass", player["id"], item_dictionary["Hidden Terminal Pass"]["rarity"]))
+                print("\nSuccess! You obtained some Hidden Terminal Passes!")
             else:
                 if random.random() < 0.5:
-                    print("\nFailed the hack. Nothing gained.")
+                    print("\nFailed the hack.")
                 else:
                     print("\nYou were stopped by security! You were detained for the rest of the turn.")
                     moves_taken = 1000 # Ridiculous return amount to ensure moves go to 0 or under
@@ -35,9 +36,14 @@ def common_event_handler(player, data, moves_taken):
             choice = input().lower()
 
         if choice == "yes":
-            if random.random() < 0.8:
+            if random.random() < 0.5:
                 amount = random.choice([350, 400])
                 print(f"\nYou picked up {amount}€!")
+            elif random.random() < 0.8:
+                amount = random.choice([150, 200])
+                print(f"\nYou picked up {amount}€!")
+                print(f"Among the money was a discount voucher for a flight!")
+                cursor.execute("INSERT INTO item (name, player_id, rarity) VALUES (%s, %s, %s)", ("Discount Voucher", player["id"], item_dictionary["Discount Voucher"]["rarity"]))
             else:
                 amount = -100
                 print("\nThe original owner of the money showed up and accused you of stealing!\nYou were fined 100€")

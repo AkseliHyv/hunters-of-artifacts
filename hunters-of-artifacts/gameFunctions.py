@@ -163,14 +163,30 @@ def update_game_data(data):
     cursor.execute("UPDATE game_information SET round = %s, player_turn = %s, moves = %s",
                    (data['game_data']["round"], data['game_data']["player_turn"], data['game_data']["moves"]))
 
-def calculate_travel_price(departure, destination):
+def calculate_travel_price(departure, destination, player):
     # Calculate distance of travel between two airports by coordinates
     distance = geodesic((departure["latitude_deg"], departure["longitude_deg"]),
                         (destination["latitude_deg"], destination["longitude_deg"])).km
     distance = round(distance, 2)
+
     # Calculate ticket price
     price = (distance ** 1.25) * 0.2
-    price = round(price, 2)
+
+    # Check for discount effects
+    discount = 1
+
+    # Air Baron's Ledger
+    cursor.execute("SELECT count(*) FROM item WHERE player_id = %s and name = %s", (player["id"], "The Air Baron's Ledger"))
+    if cursor.fetchone()[0] > 0:
+        discount -= 0.3
+
+    # Discount Voucher
+    cursor.execute("SELECT count(*) FROM active_effect WHERE player_id = %s and effect_name = %s", (player["id"], "Discount Voucher"))
+    if cursor.fetchone()[0] > 0:
+        discount -= 0.2
+
+    price = round(max(price * discount, 0), 2)
+
     return price, distance
 
 # Check if a player can travel to a location.
@@ -223,7 +239,7 @@ def check_travel(new_location, player):
     }
 
     # calculate price
-    price, distance = calculate_travel_price(departure, destination)
+    price, distance = calculate_travel_price(departure, destination, player)
     price = extra_ticket_check(price, distance, player)
 
     # is user allowed to travel? (True or False)
@@ -246,8 +262,9 @@ def find_airports(player, option):
         low = 0
         high = 400
     elif option == "furthest":
-        low = player["co2_budget"] - 400
-        high = player["co2_budget"]
+        max_distance = (player["co2_budget"] / 0.2) ** 0.8
+        low = max_distance - 400
+        high = max_distance
     return list_airports(player, (low, high))
 
 # Travel to a new location
@@ -280,7 +297,7 @@ def handle_travel(player):
                 break
         elif option == "4": # Travel to an airport
             while True:
-                new_location = input("\nWhere would you like to go? (ICAO/Option number/cancel)\n")
+                new_location = input("\nWhere would you like to go? (ICAO/cancel)\n")
                 if new_location.lower() == "cancel":
                     break
                 if new_location == player["location"]:
@@ -369,7 +386,7 @@ def list_airports(player, range_km):
     # player_data is a list of dictionaries
     results = [dict(zip(airport_columns, row)) for row in cursor.fetchall()]
 
-    print(f"\nFound {len(results)} airports between {min_km}-{max_km} km:")
+    print(f"\nFound {len(results)} airports between {round(min_km, 2)}-{round(max_km, 2)} km:")
 
     for airport in results:
         distance = geodesic((player_latitude_deg, player_longitude_deg),
@@ -378,12 +395,35 @@ def list_airports(player, range_km):
         print(f"{airport['ident']} - {airport['name']}, {distance}km")
     input("Press Enter to continue...")
 
+def handle_info(player):
+    print(f"\nYour information:\nLocation: {player['location']}\nMoney: {player['co2_budget']}€\nTravelled: {player['co2_consumed']}km")
+    cursor.execute(
+        """
+        SELECT 
+            game.screen_name,
+            item.name,
+            COUNT(*) AS item_count
+        FROM item
+        JOIN game ON item.player_id = game.id
+        WHERE item.rarity = 'artifact'
+        GROUP BY item.player_id, game.screen_name, item.name
+        """
+    )
+    # converting into a list of dictionaries
+    item_columns = [desc[0] for desc in cursor.description]
+    items = [dict(zip(item_columns, row)) for row in cursor.fetchall()]
+    print("\nPlayers have the following artifacts:")
+    if len(items) == 0:
+        print("No artifacts found")
+    for item in items:
+        print(f"{item['screen_name']} - {item['item_count']}x {item['name']}")
+    input("\nPress Enter to continue...")
+
 # Handle player turn option selection
 def handle_choice(player_choice, player, data):
     choice = None
     if player_choice == "1": # Info
-        print(f"Location: {player['location']}\nMoney: ${player['co2_budget']}\nTravelled: {player['co2_consumed']}km")
-        input("Press Enter to continue...")
+        handle_info(player)
         return 0
     elif player_choice == "2": # Explore
         return explore_event_handler(player, data)
@@ -391,7 +431,9 @@ def handle_choice(player_choice, player, data):
         return handle_travel(player)
     elif player_choice == "4": # Items
         return show_items(player)
-    elif player_choice == "5": # Exit
+    elif player_choice == "5": # Shop
+        return shop(player, data["game_data"])
+    elif player_choice == "6": # Exit
         while choice is None or choice not in ("1", "2"):
             choice = input("Are you sure you want to quit?\n1. Yes\n2. No\n")
         if choice == "1": exit(0)
@@ -571,9 +613,111 @@ def update_effects(players):
                 # Lower the duration of active effect
                 cursor.execute("UPDATE active_effect SET duration = %s WHERE id = %s", (effect[1] - 1, effect[0]))
 
+def apply_artifacts(player):
+    # Add duration for each artifact in players possession
+    cursor.execute("SELECT name FROM item WHERE player_id = %s and rarity = 'artifact' GROUP BY name", (player["id"],))
+    artifacts = cursor.fetchall()
+
+    # If no artifacts, quit
+    if artifacts is None:
+        return
+
+    for artifact in artifacts:
+        cursor.execute("INSERT INTO active_effect (effect_name, duration, player_id) VALUES (%s, %s, %s)", (artifact[0], 0, player["id"]))
+
 # For debug players
 def debug_initialization(id):
     # Give 10 of each item
     for item_name, item_data in item_dictionary.items():
         for i in range(10):
             cursor.execute("INSERT INTO item (name, player_id, rarity) VALUES (%s, %s, %s)", (item_name, id, item_data["rarity"]))
+
+# Initialize player's turn, and return how many moves they will have
+def initialize_player_turn(player):
+    # Apply player's artifacts
+    apply_artifacts(player)
+
+    # Set default moves amount
+    moves = 2
+
+    # Check for each active effect
+    cursor.execute("SELECT effect_name FROM active_effect WHERE player_id = %s", (player["id"],))
+    for effect in cursor.fetchall():
+        # Check for Magical Stopwatch
+        if effect[0] == "Magical Stopwatch":
+            moves += 1
+
+        # Check for Gambler's Lucky Coin
+        if effect[0] == "Gambler's Lucky Coin":
+            moves += 1
+
+        # Check for Gambler's Lucky Coin Failure
+        if effect[0] == "Gambler's Lucky Coin Failure":
+            moves -= 1
+
+        # Check for Chrono Locket
+        if effect[0] == "Chrono Locket":
+            moves += 1
+
+        # Check for Vault of Infinite Wealth
+        if effect[0] == "Vault of Infinite Wealth":
+            player["co2_budget"] += 750
+
+    return moves
+
+def shop(player, game_data):
+    # If less than half of the rounds have passed
+    if game_data["round"] < game_data["max_round"] // 2:
+        print(f"The shop is locked. It opens at round {game_data['max_round'] // 2}.")
+        return 0
+
+    # Price of each rarity
+    prices = {
+        "common": 600,
+        "rare": 1200,
+        "epic": 1800,
+        "legendary": 2400
+    }
+
+    # Get shop data
+    shop_items = {}
+    i = 1
+    for item_name, item_data in item_dictionary.items():
+        if item_data["rarity"] != "artifact":
+            shop_items[i] = item_name
+            i += 1
+
+    while True:
+        print("\nShop:")
+        print("0. Exit")
+        for index, name in shop_items.items():
+            print(f"{index}. {name} - {prices[item_dictionary[name]['rarity']]}€")
+
+        # Ask what item player wants to buy
+        choice = None
+        while choice not in range(len(shop_items) + 1):
+            try:
+                choice = int(input(f"\nChoose an option (your money: {player['co2_budget']}€): "))
+            except ValueError:
+                print("Invalid input.")
+
+        if choice == 0:
+            return 0
+
+        # Ensure player has money for item
+        buy_choice = shop_items[choice]
+        if player["co2_budget"] < prices[item_dictionary[buy_choice]["rarity"]]:
+            print("You don't have enough money for this item!")
+            input("Press Enter to continue...")
+            continue
+
+        choice = None
+        while choice not in ("yes", "no"):
+            if choice is not None: print("Invalid input.\n")
+            print(f"Do you want to buy {buy_choice} for {prices[item_dictionary[buy_choice]['rarity']]}€? (yes/no):")
+            choice = input()
+
+        if choice == "yes":
+            player["co2_budget"] -= prices[item_dictionary[buy_choice]["rarity"]]
+            cursor.execute("INSERT INTO item (name, player_id, rarity) VALUES (%s, %s, %s)",
+                           (buy_choice, player["id"], item_dictionary[buy_choice]["rarity"]))

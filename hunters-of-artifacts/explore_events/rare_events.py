@@ -45,7 +45,7 @@ def rare_event_handler(player, data, moves_taken):
                                ("Extra Ticket", player["id"], item_dictionary["Extra Ticket"]["rarity"]))
                 print("\nYou pocket the ticket.")
             else:
-                print("\nYou take the ticket... but it turns out to be expired.")
+                print("\nYou take the ticket, but it turns out to be expired.")
         else:
             print("\nYou leave it. Maybe someone else will find it.")
 

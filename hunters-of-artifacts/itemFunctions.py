@@ -1,5 +1,6 @@
 from sqlConnection import *
 from itemDictionary import *
+import random
 
 # Main handler for usable items
 def handle_items(item_name, player):
@@ -9,9 +10,15 @@ def handle_items(item_name, player):
         return magical_stopwatch()
     elif item_name == "Energy Drink":
         return energy_drink()
+    elif item_name == "Gambler's Lucky Coin":
+        return gamblers_coin(player)
+    elif item_name == "Finnicky Teleporter":
+        return finnicky_teleporter(player)
+    elif item_name == "Discount Voucher":
+        return discount_voucher(player)
     else:
         print(f"Item {item_name} has no function!")
-        return False
+        return False, 0
 
 def extra_ticket_check(price, distance, player):
     # Check if player has extra ticket
@@ -119,7 +126,7 @@ def magical_stopwatch():
         print("Do you want to use the magical stopwatch? (yes/no)")
         choice = input("").lower()
 
-    if choice in ("yes"):
+    if choice == "yes":
         return True, -1
     else:
         return False, 0
@@ -131,7 +138,116 @@ def energy_drink():
         print("Do you want to drink the energy drink? (yes/no)")
         choice = input("")
 
-    if choice in ("y", "yes"):
+    if choice == "yes":
         return True, -1
+    else:
+        return False, 0
+
+def gamblers_coin(player):
+    # Ask choice
+    choice = None
+    while choice not in ("yes", "no"):
+        if choice is not None: print("Invalid choice.\n")
+        print("Do you want to flip the Gambler's Lucky Coin? (yes/no)")
+        choice = input("")
+
+    # Cancelled usage
+    if choice != "yes":
+        return False, 0
+
+    # Get roll
+    if random.random() < 0.5:
+        # Success
+        print("The coin landed on heads! Success!")
+        cursor.execute("SELECT id FROM active_effect WHERE player_id = %s and effect_name = 'Gambler's Lucky Coin")
+        response = cursor.fetchone()
+
+        if response is None:
+            # Add the effect
+            cursor.execute("""INSERT INTO active_effect (effect_name, duration, player_id) VALUES (%s, %s, %s)""",
+                           ("Gambler's Lucky Coin", 2, player["id"])) # Unique implementation, 2 not 3
+        else:
+            # Add onto existing effect
+            cursor.execute("UPDATE active_effect SET duration = (SELECT duration FROM active_effect WHERE id = %s) + 2 WHERE id = %s", (response[0], response[0]))
+
+        # Give move for this round and use item
+        return True, -1
+    else:
+        # Failure
+        print("The coin landed on tails! Failure!")
+        cursor.execute("SELECT id FROM active_effect WHERE player_id = %s and effect_name = 'Gambler's Lucky Coin")
+        response = cursor.fetchone()
+
+        if response is None:
+            # Add failure effect
+            cursor.execute("""INSERT INTO active_effect (effect_name, duration, player_id) VALUES (%s, %s, %s)""",
+                           ("Gambler's Lucky Coin Failure", 1, player["id"]))  # Unique implementation, 1 not 2
+        else:
+            # Add onto existing effect
+            cursor.execute(
+                "UPDATE active_effect SET duration = (SELECT duration FROM active_effect WHERE id = %s) + 1 WHERE id = %s",
+                (response[0], response[0]))
+
+        # Take move from this round and use item
+        return True, 1
+
+def finnicky_teleporter(player):
+    # Ask if player wants to use item
+    choice = None
+    while choice not in ("yes", "no"):
+        if choice is not None: print("Invalid choice.\n")
+        print("Do you want to use the finnicky teleporter? (yes/no)")
+        choice = input("").lower()
+
+    if choice == "yes":
+        # Ask for icao
+        while True:
+            choice = input("Enter ICAO of airport (ICAO/cancel): ").lower()
+            # Player cancelled
+            if choice == "cancel":
+                return False, 0
+            # Search for icao
+            cursor.execute("SELECT name FROM airport WHERE ident = %s", (choice,))
+            airport = cursor.fetchone()
+            # Look if airport exists
+            if airport is None:
+                print("Invalid choice.\n")
+            else:
+                break
+
+        if random.random() <= 0.75:
+            # Success
+            print(f"The machine whirrs to life, and soon you appear in {airport[0]}!")
+            player["location"] = choice.upper()
+            input("Press enter to continue...")
+            return True, 0
+        else:
+            print("As soon as you activate the machine, it violently explodes!")
+            print("The blast knocks you unconcious, and you wake up after a long time has already passed.")
+            input("Press enter to continue...")
+            return False, 1000
+    else:
+        return False, 0
+
+def discount_voucher(player):
+    choice = None
+    while choice not in ("yes", "no"):
+        if choice is not None: print("Invalid choice.\n")
+        print("Do you want to use the discount voucher? (yes/no)")
+        choice = input("").lower()
+
+    if choice == "yes":
+        cursor.execute("SELECT id FROM active_effect WHERE player_id = %s and effect_name = 'Discount Voucher'", (player["id"],))
+        response = cursor.fetchone()
+
+        if response is None:
+            # Add effect
+            cursor.execute("INSERT INTO active_effect (effect_name, duration, player_id) VALUES (%s, %s, %s)", ("Discount Voucher", 1, player["id"]))
+        else:
+            # Add on top of existing effect
+            cursor.execute("UPDATE active_effect SET duration = (SELECT duration FROM active_effect WHERE id = %s) + 1 WHERE id = %s",
+            (response[0], response[0]))
+
+        return True, 0
     else:
         return False, 0
