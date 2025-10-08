@@ -36,9 +36,14 @@ def common_event_handler(player, data, moves_taken):
             choice = input().lower()
 
         if choice == "yes":
-            if random.random() < 0.8:
+            if random.random() < 0.5:
                 amount = random.choice([350, 400])
                 print(f"\nYou picked up {amount}€!")
+            elif random.random() < 0.8:
+                amount = random.choice([150, 200])
+                print(f"\nYou picked up {amount}€!")
+                print(f"Among the money was a discount voucher for a flight!")
+                cursor.execute("INSERT INTO item (name, player_id, rarity) VALUES (%s, %s, %s)", ("Discount Voucher", player["id"], item_dictionary["Discount Voucher"]["rarity"]))
             else:
                 amount = -100
                 print("\nThe original owner of the money showed up and accused you of stealing!\nYou were fined 100€")
