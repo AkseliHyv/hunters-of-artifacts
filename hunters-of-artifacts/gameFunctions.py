@@ -431,7 +431,9 @@ def handle_choice(player_choice, player, data):
         return handle_travel(player)
     elif player_choice == "4": # Items
         return show_items(player)
-    elif player_choice == "5": # Exit
+    elif player_choice == "5": # Shop
+        return shop(player, data["game_data"])
+    elif player_choice == "6": # Exit
         while choice is None or choice not in ("1", "2"):
             choice = input("Are you sure you want to quit?\n1. Yes\n2. No\n")
         if choice == "1": exit(0)
@@ -662,3 +664,60 @@ def initialize_player_turn(player):
             player["co2_budget"] += 750
 
     return moves
+
+def shop(player, game_data):
+    # If less than half of the rounds have passed
+    if game_data["round"] < game_data["max_round"] // 2:
+        print(f"The shop is locked. It opens at round {game_data['max_round'] // 2}.")
+        return 0
+
+    # Price of each rarity
+    prices = {
+        "common": 600,
+        "rare": 1200,
+        "epic": 1800,
+        "legendary": 2400
+    }
+
+    # Get shop data
+    shop_items = {}
+    i = 1
+    for item_name, item_data in item_dictionary.items():
+        if item_data["rarity"] != "artifact":
+            shop_items[i] = item_name
+            i += 1
+
+    while True:
+        print("\nShop:")
+        print("0. Exit")
+        for index, name in shop_items.items():
+            print(f"{index}. {name} - {prices[item_dictionary[name]['rarity']]}€")
+
+        # Ask what item player wants to buy
+        choice = None
+        while choice not in range(len(shop_items) + 1):
+            try:
+                choice = int(input(f"\nChoose an option (your money: {player['co2_budget']}€): "))
+            except ValueError:
+                print("Invalid input.")
+
+        if choice == 0:
+            return 0
+
+        # Ensure player has money for item
+        buy_choice = shop_items[choice]
+        if player["co2_budget"] < prices[item_dictionary[buy_choice]["rarity"]]:
+            print("You don't have enough money for this item!")
+            input("Press Enter to continue...")
+            continue
+
+        choice = None
+        while choice not in ("yes", "no"):
+            if choice is not None: print("Invalid input.\n")
+            print(f"Do you want to buy {buy_choice} for {prices[item_dictionary[buy_choice]['rarity']]}€? (yes/no):")
+            choice = input()
+
+        if choice == "yes":
+            player["co2_budget"] -= prices[item_dictionary[buy_choice]["rarity"]]
+            cursor.execute("INSERT INTO item (name, player_id, rarity) VALUES (%s, %s, %s)",
+                           (buy_choice, player["id"], item_dictionary[buy_choice]["rarity"]))
