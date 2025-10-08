@@ -14,9 +14,11 @@ def handle_items(item_name, player):
         return gamblers_coin(player)
     elif item_name == "Finnicky Teleporter":
         return finnicky_teleporter(player)
+    elif item_name == "Discount Voucher":
+        return discount_voucher(player)
     else:
         print(f"Item {item_name} has no function!")
-        return False
+        return False, 0
 
 def extra_ticket_check(price, distance, player):
     # Check if player has extra ticket
@@ -156,6 +158,7 @@ def gamblers_coin(player):
     # Get roll
     if random.random() < 0.5:
         # Success
+        print("The coin landed on heads! Success!")
         cursor.execute("SELECT id FROM active_effect WHERE player_id = %s and effect_name = 'Gambler's Lucky Coin")
         response = cursor.fetchone()
 
@@ -171,6 +174,7 @@ def gamblers_coin(player):
         return True, -1
     else:
         # Failure
+        print("The coin landed on tails! Failure!")
         cursor.execute("SELECT id FROM active_effect WHERE player_id = %s and effect_name = 'Gambler's Lucky Coin")
         response = cursor.fetchone()
 
@@ -222,5 +226,28 @@ def finnicky_teleporter(player):
             print("The blast knocks you unconcious, and you wake up after a long time has already passed.")
             input("Press enter to continue...")
             return False, 1000
+    else:
+        return False, 0
+
+def discount_voucher(player):
+    choice = None
+    while choice not in ("yes", "no"):
+        if choice is not None: print("Invalid choice.\n")
+        print("Do you want to use the discount voucher? (yes/no)")
+        choice = input("").lower()
+
+    if choice == "yes":
+        cursor.execute("SELECT id FROM active_effect WHERE player_id = %s and effect_name = 'Discount Voucher'", (player["id"],))
+        response = cursor.fetchone()
+
+        if response is None:
+            # Add effect
+            cursor.execute("INSERT INTO active_effect (effect_name, duration, player_id) VALUES (%s, %s, %s)", ("Discount Voucher", 1, player["id"]))
+        else:
+            # Add on top of existing effect
+            cursor.execute("UPDATE active_effect SET duration = (SELECT duration FROM active_effect WHERE id = %s) + 1 WHERE id = %s",
+            (response[0], response[0]))
+
+        return True, 0
     else:
         return False, 0

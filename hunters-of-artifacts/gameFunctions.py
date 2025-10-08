@@ -166,17 +166,26 @@ def update_game_data(data):
 def calculate_travel_price(departure, destination, player):
     # Calculate distance of travel between two airports by coordinates
     distance = geodesic((departure["latitude_deg"], departure["longitude_deg"]),
-                        (destination["latitude_deg"], destination["longitude_deg"]))
+                        (destination["latitude_deg"], destination["longitude_deg"])).km
     distance = round(distance, 2)
 
     # Calculate ticket price
     price = (distance ** 1.25) * 0.2
-    price = round(price, 2)
 
-    # Check for air barons ledger
+    # Check for discount effects
+    discount = 1
+
+    # Air Baron's Ledger
     cursor.execute("SELECT count(*) FROM item WHERE player_id = %s and name = %s", (player["id"], "The Air Baron's Ledger"))
     if cursor.fetchone()[0] > 0:
-        price = round(price * 0.7, 2)
+        discount -= 0.3
+
+    # Discount Voucher
+    cursor.execute("SELECT count(*) FROM active_effect WHERE player_id = %s and effect_name = %s", (player["id"], "Discount Voucher"))
+    if cursor.fetchone()[0] > 0:
+        discount -= 0.2
+
+    price = round(max(price * discount, 0), 2)
 
     return price, distance
 
