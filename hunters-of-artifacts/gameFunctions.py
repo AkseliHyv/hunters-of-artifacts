@@ -158,10 +158,10 @@ def calculate_travel_price(departure, destination):
     # Calculate distance of travel between two airports by coordinates
     distance = geodesic((departure["latitude_deg"], departure["longitude_deg"]),
                         (destination["latitude_deg"], destination["longitude_deg"])).km
-    distance = round(distance, 2)
     # Calculate ticket price
     price = (distance ** 1.25) * 0.2
     price = round(price, 2)
+    distance = round(distance, 2)
     return price, distance
 
 # Check if a player can travel to a location.
@@ -237,8 +237,9 @@ def find_airports(player, option):
         low = 0
         high = 400
     elif option == "furthest":
-        low = player["co2_budget"] - 400
-        high = player["co2_budget"]
+        max_distance = (player["co2_budget"] / 0.2) ** 0.8
+        low = max_distance - 400
+        high = max_distance
     return list_airports(player, (low, high))
 
 # Travel to a new location
@@ -271,7 +272,7 @@ def handle_travel(player):
                 break
         elif option == "4": # Travel to an airport
             while True:
-                new_location = input("\nWhere would you like to go? (ICAO/Option number/cancel)\n")
+                new_location = input("\nWhere would you like to go? (ICAO/cancel)\n")
                 if new_location.lower() == "cancel":
                     break
                 if new_location == player["location"]:
@@ -360,7 +361,7 @@ def list_airports(player, range_km):
     # player_data is a list of dictionaries
     results = [dict(zip(airport_columns, row)) for row in cursor.fetchall()]
 
-    print(f"\nFound {len(results)} airports between {min_km}-{max_km} km:")
+    print(f"\nFound {len(results)} airports between {round(min_km, 2)}-{round(max_km, 2)} km:")
 
     for airport in results:
         distance = geodesic((player_latitude_deg, player_longitude_deg),
