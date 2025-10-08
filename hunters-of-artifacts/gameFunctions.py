@@ -166,8 +166,9 @@ def update_game_data(data):
 def calculate_travel_price(departure, destination, player):
     # Calculate distance of travel between two airports by coordinates
     distance = geodesic((departure["latitude_deg"], departure["longitude_deg"]),
-                        (destination["latitude_deg"], destination["longitude_deg"])).km
+                        (destination["latitude_deg"], destination["longitude_deg"])).
     distance = round(distance, 2)
+
     # Calculate ticket price
     price = (distance ** 1.25) * 0.2
     price = round(price, 2)
@@ -175,7 +176,7 @@ def calculate_travel_price(departure, destination, player):
     # Check for air barons ledger
     cursor.execute("SELECT count(*) FROM item WHERE player_id = %s and name = %s", (player["id"], "The Air Baron's Ledger"))
     if cursor.fetchone()[0] > 0:
-        price = round(price / 1.3, 2)
+        price = round(price * 0.7, 2)
 
     return price, distance
 
@@ -252,8 +253,9 @@ def find_airports(player, option):
         low = 0
         high = 400
     elif option == "furthest":
-        low = player["co2_budget"] - 400
-        high = player["co2_budget"]
+        max_distance = (player["co2_budget"] / 0.2) ** 0.8
+        low = max_distance - 400
+        high = max_distance
     return list_airports(player, (low, high))
 
 # Travel to a new location
@@ -286,7 +288,7 @@ def handle_travel(player):
                 break
         elif option == "4": # Travel to an airport
             while True:
-                new_location = input("\nWhere would you like to go? (ICAO/Option number/cancel)\n")
+                new_location = input("\nWhere would you like to go? (ICAO/cancel)\n")
                 if new_location.lower() == "cancel":
                     break
                 if new_location == player["location"]:
@@ -375,7 +377,7 @@ def list_airports(player, range_km):
     # player_data is a list of dictionaries
     results = [dict(zip(airport_columns, row)) for row in cursor.fetchall()]
 
-    print(f"\nFound {len(results)} airports between {min_km}-{max_km} km:")
+    print(f"\nFound {len(results)} airports between {round(min_km, 2)}-{round(max_km, 2)} km:")
 
     for airport in results:
         distance = geodesic((player_latitude_deg, player_longitude_deg),
@@ -384,12 +386,31 @@ def list_airports(player, range_km):
         print(f"{airport['ident']} - {airport['name']}, {distance}km")
     input("Press Enter to continue...")
 
+def handle_info(player):
+    print(f"\nYour information:\nLocation: {player['location']}\nMoney: {player['co2_budget']}€\nTravelled: {player['co2_consumed']}km")
+    cursor.execute(
+        """
+        SELECT item.id, item.name, item.player_id, game.screen_name, item.rarity
+        FROM item
+        JOIN game ON item.player_id = game.id
+        WHERE item.rarity = 'artifact'
+        """
+    )
+    # converting into a list of dictionaries
+    item_columns = [desc[0] for desc in cursor.description]
+    items = [dict(zip(item_columns, row)) for row in cursor.fetchall()]
+    print("\nPlayers have the following artefacts:")
+    if len(items) == 0:
+        print("No artefacts found")
+    for item in items:
+        print(f"{item['screen_name']} - {item['item_count']}x {item['name']}")
+    input("\nPress Enter to continue...")
+
 # Handle player turn option selection
 def handle_choice(player_choice, player, data):
     choice = None
     if player_choice == "1": # Info
-        print(f"Location: {player['location']}\nMoney: ${player['co2_budget']}\nTravelled: {player['co2_consumed']}km")
-        input("Press Enter to continue...")
+        handle_info(player)
         return 0
     elif player_choice == "2": # Explore
         return explore_event_handler(player, data)
