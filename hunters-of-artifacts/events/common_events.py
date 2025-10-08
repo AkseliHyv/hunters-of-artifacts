@@ -38,11 +38,11 @@ def common_event_handler(player, data):
         if choice == "yes":
             if random.random() < 0.8:
                 amount = random.choice([350, 400])
-                print(f"\nYou picked up {amount}€!")
+                print(f"\nYou picked up €{amount}!")
             else:
                 amount = -100
                 print("""\nThe original owner of the money showed 
-                up and accused you of stealing! you were fined 100€""")
+                up and accused you of stealing! You were fined €100""")
             player['co2_budget'] += amount
         else:
             print("\nYou ignored the cash and walked away.")
@@ -60,7 +60,7 @@ def common_event_handler(player, data):
             if outcome < 0.95:
                 gained = 400
                 player['co2_budget'] += gained
-                print(f"\nYou found ${gained} inside!")
+                print(f"\nYou found €{gained} inside!")
             else:
                 cursor.execute("INSERT INTO item (name, player_id, rarity) VALUES (%s, %s, %s)", ("Suspicious Package", player["id"], "legendary"))
                 print("\nAs you reach for the package, you\nfeel an overwhelming desire to hold onto it.")
@@ -73,7 +73,7 @@ def common_event_handler(player, data):
         choice = None
         while choice not in ("yes", "no"):
             if choice is not None: print("Invalid input.\n")
-            print("A vendor offers an Energy Drink for $400. Buy it? (yes/no)")
+            print("A vendor offers an Energy Drink for €400. Buy it? (yes/no)")
             choice = input().lower()
 
         if choice == "yes":
