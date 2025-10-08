@@ -399,9 +399,9 @@ def handle_info(player):
     # converting into a list of dictionaries
     item_columns = [desc[0] for desc in cursor.description]
     items = [dict(zip(item_columns, row)) for row in cursor.fetchall()]
-    print("\nPlayers have the following artefacts:")
+    print("\nPlayers have the following artifacts:")
     if len(items) == 0:
-        print("No artefacts found")
+        print("No artifacts found")
     for item in items:
         print(f"{item['screen_name']} - {item['item_count']}x {item['name']}")
     input("\nPress Enter to continue...")
