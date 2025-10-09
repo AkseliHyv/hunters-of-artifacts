@@ -1,5 +1,5 @@
-# Artefaktien Metsästäjät
-**Artefaktien Metsästäjät** is a local multiplayer game where players compete to earn the most points by the end of the game. Inspired by the games *Afrikan Tähti* and *Mario Party*, the game combines unique items, events, and exploration to create a competitive experience. The game is made purely with python, and the information is saved to a local MariaDB database.
+# Hunters of Artifacts
+**Hunters of Artifacts** is a local multiplayer game where players compete to earn the most points by the end of the game. Inspired by the games *Afrikan Tähti* and *Mario Party*, the game combines unique items, events, and exploration to create a competitive experience. The game is made purely with python, and the information is saved to a local MariaDB database.
 
 ## Objective
 The goal of the game is to have the **highest score** at the end. Points are earned by:
