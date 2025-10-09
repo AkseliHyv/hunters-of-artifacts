@@ -3,7 +3,7 @@ from itemDictionary import *
 import random
 
 def common_event_handler(player, data, moves_taken):
-    roll = random.randint(1, 8)
+    roll = random.randint(1, 4)
 
     if roll == 1:
         # Hidden Terminal Pass encounter
@@ -90,112 +90,6 @@ def common_event_handler(player, data, moves_taken):
                 print("\nYou don't have enough money to buy it.")
         else:
             print("\nYou decline the offer.")
-
-    elif roll == 5:
-        # Gambling man encounter
-        choice = None
-        while choice not in ("yes", "no"):
-            if choice is not None: print("Invalid input.\n")
-            print("A strange man wants to gamble with you. Do you accept (yes/no)")
-            choice = input().lower()
-
-        if choice == "yes":
-            print(f"You have {player['co2_budget']}€")
-            while True:
-                print("\nHow much do you want to gamble?")
-                gamble_amount = input().replace("€","")
-                try:
-                    gamble_amount = int(gamble_amount)
-                    break
-                except ValueError:
-                    print("You didn't enter a number, try again.")
-                    continue
-            if player['co2_budget'] >= gamble_amount:
-                print(f"Are you sure you want to gamble {gamble_amount}? (yes/no)")
-                choice = input().lower()
-                if choice == "yes":
-                    gamble_chance = random.randint(1, 100)
-                    if gamble_chance <= 70:
-                        gamble_amount = gamble_amount * 2
-                        print(f"\nYou won {gamble_amount}€!")
-                        player['co2_budget'] += gamble_amount
-                    else:
-                        print(f"\nYou lost {gamble_amount}€!")
-                        player['co2_budget'] -= gamble_amount
-                else:
-                    print("You decline the offer.")
-            else:
-                print("\nYou don't have enough money to gamble.")
-        else:
-            print("\nYou decline the offer.")
-
-    elif roll == 6:
-        # Broken ATM
-        choice = None
-        while choice not in ("yes", "no"):
-            if choice is not None: print("Invalid input.\n")
-            print("You found a broken ATM do you want to try to get money from it) (yes/no)")
-            choice = input().lower()
-
-        if choice == "yes":
-            chance = random.randint(1, 100)
-            if chance <= 70:
-                print("You successfully managed to steal 500€ from it")
-                player['co2_budget'] += 500
-            else:
-                print("Security caught you trying to steal money from the ATM, you have to pay a 300€ fine.")
-                if player['co2_budget'] >= 300:
-                    print("You paid the 300€ fine")
-                    player['co2_budget'] -= 300
-                else:
-                    print("You don't have enough money to pay the fine so security let you go")
-        else:
-            print("\nYou decide not to steal money from the ATM.")
-
-    elif roll == 7:
-        # Street Musician encounter
-        choice = None
-        while choice not in ("yes", "no"):
-            if choice is not None: print("Invalid input.\n")
-            print("You see a street musician playing lively tunes. Tip them 200€? (yes/no)")
-            choice = input().lower()
-
-        if choice == "yes":
-            if player['co2_budget'] >= 200:
-                player['co2_budget'] -= 200
-                if random.random() < 0.2:
-                    print("\nThe musician thanks you and hands you a discount voucher in return.")
-                    cursor.execute("INSERT INTO item (name, player_id, rarity) VALUES (%s, %s, %s)",
-                                   ("Discount Voucher", player["id"], item_dictionary["Discount Voucher"]["rarity"]))
-                else:
-                    print("\nThe musician smiles and plays a song for you.")
-            else:
-                print("\nYou don't have enough money to tip.")
-        else:
-            print("\nYou walk past, ignoring the performance.")
-
-    elif roll == 8:
-        # Broken Vending Machine encounter
-        choice = None
-        while choice not in ("yes", "no"):
-            if choice is not None: print("Invalid input.\n")
-            print("You see a broken wending machine. Check it out? (yes/no)")
-            choice = input().lower()
-
-        if choice == "yes":
-            chance = random.randint(1, 100)
-            if chance <= 60:
-                print("\nYou collect 250€ from the malfunctioning machine.")
-                player['co2_budget'] += 250
-            elif chance <= 90:
-                print("\nYou trigger a repair alert and flee empty-handed.")
-            else:
-                print("\nThe machine dispenses an energy drink.")
-                cursor.execute("INSERT INTO item (name, player_id, rarity) VALUES (%s, %s, %s)",
-                               ("Energy Drink", player["id"], item_dictionary["Energy Drink"]["rarity"]))
-        else:
-            print("\nYou ignore the broken vending machine.")
-
 
     input("Press enter to continue...")
     return moves_taken
