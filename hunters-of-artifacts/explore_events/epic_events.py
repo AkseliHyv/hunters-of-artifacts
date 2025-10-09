@@ -124,7 +124,9 @@ def epic_event_handler(player, data, moves_taken):
                 print("\nIn a 'surprising' turn of events, he robs 500€ from you.")
                 player["co2_budget"] -= 500
             else:
-                print("\nHe hands you a weird, unstable looking machine. ")
+                print("\nHe hands you a weird, unstable looking machine. He spends time explaining the mechanics of it to you, but it takes so long that you end up falling asleep. When you wake up, alot of time has passed.")
+                cursor.execute("INSERT INTO item (name, player_id, rarity) VALUES (%s, %s, %s)",
+                               ("Finnicky Teleporter", player["id"], item_dictionary["Finnicky Teleporter"]["rarity"]))
                 moves_taken = 1000  # skip turn
         else:
             print("\nYou ignore the man.")
