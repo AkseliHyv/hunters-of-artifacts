@@ -45,6 +45,7 @@ The player with the highest total score wins.
 - If you are getting errors related to your database, try running the database fixer.
 - Run the game in a terminal to have the previous rounds and turns be cleared. This ensures fairness and clearer display.
 - You need to have an .env file in game's root directory. Here is what .env file should look like:
+  
     ```
     user=root
     password=password
