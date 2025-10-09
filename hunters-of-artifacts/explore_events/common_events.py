@@ -111,7 +111,7 @@ def common_event_handler(player, data, moves_taken):
                     print("You didn't enter a number, try again.")
                     continue
             if player['co2_budget'] >= gamble_amount:
-                print(f"Are you sure you want to gamble {gamble_amount}? (yes/no)")
+                print(f"Are you sure you want to gamble {gamble_amount}€? (yes/no)")
                 choice = input().lower()
                 if choice == "yes":
                     gamble_chance = random.randint(1, 100)
@@ -134,7 +134,7 @@ def common_event_handler(player, data, moves_taken):
         choice = None
         while choice not in ("yes", "no"):
             if choice is not None: print("Invalid input.\n")
-            print("You found a broken ATM do you want to try to get money from it) (yes/no)")
+            print("You found a broken ATM. Do you want to try to get money from it? (yes/no)")
             choice = input().lower()
 
         if choice == "yes":
@@ -148,7 +148,7 @@ def common_event_handler(player, data, moves_taken):
                     print("You paid the 300€ fine")
                     player['co2_budget'] -= 300
                 else:
-                    print("You don't have enough money to pay the fine so security let you go")
+                    print("You don't have enough money to pay the fine, so the security let you go.")
         else:
             print("\nYou decide not to steal money from the ATM.")
 
@@ -163,7 +163,7 @@ def common_event_handler(player, data, moves_taken):
         if choice == "yes":
             if player['co2_budget'] >= 200:
                 player['co2_budget'] -= 200
-                if random.random() < 0.2:
+                if random.random() < 0.3:
                     print("\nThe musician thanks you and hands you a discount voucher in return.")
                     cursor.execute("INSERT INTO item (name, player_id, rarity) VALUES (%s, %s, %s)",
                                    ("Discount Voucher", player["id"], item_dictionary["Discount Voucher"]["rarity"]))
