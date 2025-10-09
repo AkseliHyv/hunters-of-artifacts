@@ -32,6 +32,8 @@ while not game_ended:
 
         # Player’s turn loop
         while data['game_data']["moves"] > 0:
+            steal_text = ("\n6. Steal" if can_steal(player) else
+                          "")
             print(
                 f"\n{player['screen_name']}'s turn "
                 f"({data['game_data']['moves']} moves left):\n"
@@ -39,12 +41,12 @@ while not game_ended:
                 "2. Explore\n"
                 "3. Travel\n"
                 "4. Items\n"
-                f"{shop_text}\n"
-                "6. Quit Game"
+                f"{shop_text}{steal_text}\n"
+                "9. Quit Game"
             )
 
             choice = None
-            while choice not in {"1", "2", "3", "4", "5", "6"}:
+            while choice not in {"1", "2", "3", "4", "5", "6", "9"}:
                 choice = input("\nChoose an action: ")
 
             data['game_data']["moves"] -= handle_choice(choice, player, data)
