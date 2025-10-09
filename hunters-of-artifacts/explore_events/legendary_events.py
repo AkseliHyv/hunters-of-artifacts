@@ -109,11 +109,19 @@ def legendary_event_handler(player, data, moves_taken):
                 player['co2_budget'] += 2500
             elif outcome < 0.7:
                 print("\nYou find an artifact inside!")
+                # Get all artifacts
                 artifacts = []
                 for item_name, item_data in item_dictionary.items():
                     if item_data["rarity"] == "artifact":
                         artifacts.append(item_name)
 
+                cursor.execute("SELECT name FROM item WHERE rarity = 'artifact' and player_id = %s", (player["id"],))
+                response = cursor.fetchall()
+
+                # Remove owned artifacts from loot pool
+                for artifact in artifacts:
+                    if artifact in response:
+                        artifacts.remove(artifact)
                 artifact = random.choice(artifacts)
                 print(f"\nGained the artifact '{artifact}'.")
                 cursor.execute("INSERT INTO item (name, player_id, rarity) VALUES (%s, %s, %s)",

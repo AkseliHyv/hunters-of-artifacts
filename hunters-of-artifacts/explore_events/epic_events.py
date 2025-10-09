@@ -101,7 +101,7 @@ def epic_event_handler(player, data, moves_taken):
                             artifacts.append(item_name)
 
                     cursor.execute("SELECT name FROM item WHERE rarity = 'artifact' and player_id = %s", (player["id"],))
-                    response = cursor.fetchone()
+                    response = cursor.fetchall()
 
                     # Remove owned artifacts from loot pool
                     for artifact in artifacts:
