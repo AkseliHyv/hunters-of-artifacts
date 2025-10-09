@@ -39,8 +39,8 @@ def legendary_event_handler(player, data, moves_taken):
         if choice == "yes":
             outcome = random.random()
             if outcome < 0.6:
-                print("\nYou manage to open the briefcase and take the 1000€ inside.")
-                player['co2_budget'] += 1000
+                print("\nYou manage to open the briefcase and take the 2764€ inside.")
+                player['co2_budget'] += 2764
             elif outcome < 0.80:
                 print("\nYou can't open the briefcase, but luckily no one caught you")
             else:
@@ -81,14 +81,32 @@ def legendary_event_handler(player, data, moves_taken):
             choice = input().lower()
         if choice == "yes":
             outcome = random.random()
-            if outcome < 0.5:
+            if outcome < 0.45:
                 print("\nYou salvage valuable tech parts worth 2000€.")
                 player['co2_budget'] += 2000
-            elif outcome < 0.7:
-                print("\nInside, you find a Chrono Locket and 1000€!")
-                player['co2_budget'] += 1000
-                cursor.execute("INSERT INTO item (name, player_id, rarity) VALUES (%s, %s, %s)",
-                               ("Chrono Locket", player["id"], item_dictionary["Chrono Locket"]["rarity"]))
+            elif outcome < 0.8:
+                # Get all artifacts
+                artifacts = []
+                for item_name, item_data in item_dictionary.items():
+                    if item_data["rarity"] == "artifact":
+                        artifacts.append(item_name)
+
+                cursor.execute("SELECT name FROM item WHERE rarity = 'artifact' and player_id = %s", (player["id"],))
+                response = cursor.fetchall()
+                owned_artifacts = [row[0] for row in response]
+
+                # Remove owned artifacts from loot pool
+                for artifact in artifacts[:]:
+                    if artifact in owned_artifacts:
+                        artifacts.remove(artifact)
+                if len(artifacts) == 0:
+                    print("\nYou find 5000€ inside.")
+                    player['co2_budget'] += 5000
+                else:
+                    artifact = random.choice(artifacts)
+                    print(f"\nGained the artifact '{artifact}'.")
+                    cursor.execute("INSERT INTO item (name, player_id, rarity) VALUES (%s, %s, %s)",
+                                   (artifact, player["id"], item_dictionary[artifact]["rarity"]))
             else:
                 print("\nThe pod explodes and you gain nothing.")
         else:
@@ -107,8 +125,7 @@ def legendary_event_handler(player, data, moves_taken):
             if outcome < 0.45:
                 print("\nInside, you find old cash worth 2500€ today.")
                 player['co2_budget'] += 2500
-            elif outcome < 0.7:
-                print("\nYou find an artifact inside!")
+            elif outcome < 0.8:
                 # Get all artifacts
                 artifacts = []
                 for item_name, item_data in item_dictionary.items():
@@ -117,15 +134,20 @@ def legendary_event_handler(player, data, moves_taken):
 
                 cursor.execute("SELECT name FROM item WHERE rarity = 'artifact' and player_id = %s", (player["id"],))
                 response = cursor.fetchall()
+                owned_artifacts = [row[0] for row in response]
 
                 # Remove owned artifacts from loot pool
-                for artifact in artifacts:
-                    if artifact in response:
+                for artifact in artifacts[:]:
+                    if artifact in owned_artifacts:
                         artifacts.remove(artifact)
-                artifact = random.choice(artifacts)
-                print(f"\nGained the artifact '{artifact}'.")
-                cursor.execute("INSERT INTO item (name, player_id, rarity) VALUES (%s, %s, %s)",
-                               (artifact, player["id"], item_dictionary[artifact]["rarity"]))
+                if len(artifacts) == 0:
+                    print("\nYou find 5000€ inside.")
+                    player['co2_budget'] += 5000
+                else:
+                    artifact = random.choice(artifacts)
+                    print(f"\nGained the artifact '{artifact}'.")
+                    cursor.execute("INSERT INTO item (name, player_id, rarity) VALUES (%s, %s, %s)",
+                                   (artifact, player["id"], item_dictionary[artifact]["rarity"]))
             else:
                 print("\nYou crack the seal, but there is nothing inside.")
         else:

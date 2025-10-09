@@ -69,7 +69,7 @@ def epic_event_handler(player, data, moves_taken):
                 cursor.execute("INSERT INTO item (name, player_id, rarity) VALUES (%s, %s, %s)",
                                ("Magical Stopwatch", player["id"], item_dictionary["Magical Stopwatch"]["rarity"]))
             elif outcome < 0.8:
-                amount = random.choice([1400, 1700])
+                amount = random.choice([800, 1200])
                 print(f"\nYou find an envelope filled with {amount}€.")
                 player['co2_budget'] += amount
             else:
@@ -102,10 +102,11 @@ def epic_event_handler(player, data, moves_taken):
 
                     cursor.execute("SELECT name FROM item WHERE rarity = 'artifact' and player_id = %s", (player["id"],))
                     response = cursor.fetchall()
+                    owned_artifacts = [row[0] for row in response]
 
                     # Remove owned artifacts from loot pool
-                    for artifact in artifacts:
-                        if artifact in response:
+                    for artifact in artifacts[:]:
+                        if artifact in owned_artifacts:
                             artifacts.remove(artifact)
 
                     if len(artifacts) == 0:
@@ -117,8 +118,8 @@ def epic_event_handler(player, data, moves_taken):
                         print(f"You look at the item he gave you. It's an artifact!\nGained the artifact '{artifact}'.")
                         cursor.execute("INSERT INTO item (name, player_id, rarity) VALUES (%s, %s, %s)", (artifact, player["id"], item_dictionary[artifact]["rarity"]))
                 else:
-                    print("\nHe offers you a package containing 1750€ without saying a word.")
-                    player["co2_budget"] += 1750
+                    print("\nHe offers you a package containing 1000€ without saying a word.")
+                    player["co2_budget"] += 1000
             elif outcome < 0.8:
                 print("\nIn a 'surprising' turn of events, he robs 500€ from you.")
                 player["co2_budget"] -= 500
