@@ -419,81 +419,6 @@ def handle_info(player):
         print(f"{item['screen_name']} - {item['item_count']}x {item['name']}")
     input("\nPress Enter to continue...")
 
-# Check if a player can steal during their move.
-# Returns True or False
-def can_steal(player):
-    cursor.execute(
-        """
-        SELECT EXISTS (
-            SELECT 1
-            FROM game
-            JOIN item ON item.player_id = game.id
-            WHERE NOT(game.id = %s) AND game.location = %s AND item.rarity = 'artifact'
-        )
-        """,
-        (player["id"],player["location"],)
-    )
-    (can_steal,) = cursor.fetchone()
-    return True if can_steal == 1 else False
-
-# Internal function for stealing an artifact
-def steal_artifact(player_id, artifact_id):
-    try:
-        cursor.execute(
-            """
-            UPDATE item
-            SET player_id = %s
-            WHERE id = %s
-            """,
-            (player_id, artifact_id,)
-        )
-    except Exception as e:
-        print("Failed to steal artifact.")
-
-# Steal handler for menu
-def handle_steal(player):
-    if not can_steal(player):
-        print("You can only steal when you are at the same airport as someone else, and when someone has some artifacts to steal")
-        return 0
-    cursor.execute(
-        """
-        SELECT item.id, game.screen_name, item.name
-        FROM item
-        JOIN game ON item.player_id = game.id
-        WHERE game.id != %s AND game.location = %s AND item.rarity = 'artifact'
-        """,
-        (player["id"],player["location"],)
-    )
-    # Convert to a list of dictionaries
-    artifacts_columns = [desc[0] for desc in cursor.description]
-    artifacts = [dict(zip(artifacts_columns, row)) for row in cursor.fetchall()]
-    while True:
-        print("\nArtifacts you can steal:")
-        for i, artifact in enumerate(artifacts, start=1): # List artifacts
-            print(f"{i}. {artifact['screen_name']} - {artifact['name']} ({artifact['id']})")
-        option = input("\nChoose an option (Option number/cancel): ")
-        if option.lower() == "cancel":
-            return 0
-        if not option.isdigit():
-            print("Invalid option.")
-            continue
-        index = int(option) - 1 # Convert to zero-based index
-        if 0 <= index < len(artifacts):
-            selected_artifact = artifacts[index]
-            print(f"\nSelected artifact: {selected_artifact['name']}")
-            confirm = input(f"Would you like to steal it? (yes/no): ")
-            if confirm.lower() == "yes":
-                steal_artifact(player["id"], selected_artifact["id"])
-                print(f"\nHehe, {selected_artifact['name']} successfully stolen.")
-                return 1
-            else:
-                print("Canceled.")
-                continue
-        else:
-            print("Invalid option, number out of range.")
-            continue
-        return 0
-
 # Handle player turn option selection
 def handle_choice(player_choice, player, data):
     choice = None
@@ -508,9 +433,7 @@ def handle_choice(player_choice, player, data):
         return show_items(player)
     elif player_choice == "5": # Shop
         return shop(player, data["game_data"])
-    elif player_choice == "6": # Shop
-        return handle_steal(player)
-    elif player_choice == "9": # Exit
+    elif player_choice == "6": # Exit
         while choice is None or choice not in ("1", "2"):
             choice = input("Are you sure you want to quit?\n1. Yes\n2. No\n")
         if choice == "1": exit(0)

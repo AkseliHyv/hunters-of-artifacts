@@ -2,7 +2,6 @@ from sqlConnection import *
 from explore_events.common_events import *
 from explore_events.rare_events import *
 from explore_events.epic_events import *
-from explore_events.legendary_events import *
 from itemFunctions import *
 import math
 import random
@@ -53,4 +52,4 @@ def explore_event_handler(player, data):
         return epic_event_handler(player, data, moves_taken)
 
     elif roll <= legendary: # Legendary event
-        return legendary_event_handler(player, data, moves_taken)
+        return 0
