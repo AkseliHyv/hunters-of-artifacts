@@ -86,7 +86,6 @@ def game_creation():
             players.append(name)
 
         # Delete old data
-        cursor.execute("DELETE FROM goal_reached") # We don't use this, but needs to be cleared regardless first time
         cursor.execute("DELETE FROM active_effect")
         cursor.execute("DELETE FROM item")
         cursor.execute("DELETE FROM game")
