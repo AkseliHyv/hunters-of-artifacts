@@ -20,17 +20,20 @@ The player with the highest total score wins.
 - You need a [Python Interpreter](https://www.python.org/downloads/), as well as a database client like [MariaDB](https://mariadb.org/download/?t=mariadb&p=mariadb&r=12.0.2&os=windows&cpu=x86_64&pkg=msi&mirror=xtom_tal) to run this game.
 - Open your SQL Client, and log in.
 - Write the following lines:
+  
   ```
   create database flight_game;
   use flight_game
   source path\to\dump.sql\
   ```
 - Create a .env with the following information (remember to change the values to your own!):
+  
   ```
   user=yourdbusername
   password=yourdbpassword
   ```
 - Open a new terminal, and write the following lines:
+  
   ```
   cd path\to\game\files\
   py -m pip install mysql-connector-python python-dotenv geopy
