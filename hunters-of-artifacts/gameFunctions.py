@@ -89,9 +89,10 @@ def game_creation():
         cursor.execute("DELETE FROM active_effect")
         cursor.execute("DELETE FROM item")
         cursor.execute("DELETE FROM game")
+        cursor.execute("DELETE FROM game_information")
 
         # Set new game state
-        cursor.execute("UPDATE game_information SET round = 1, max_round = %s, player_turn = 0, moves = 2, modifier = %s", (round_amount, modifier))
+        cursor.execute("INSERT INTO game_information (round, max_round, player_turn, moves, modifier) VALUES (1, %s, 0, 2, %s)", (round_amount, modifier))
 
         # Create new data
         i = -1
