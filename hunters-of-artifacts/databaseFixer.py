@@ -3,7 +3,6 @@ from sqlConnection import *
 
 cursor.execute("DELETE FROM goal_reached")
 cursor.execute("DELETE FROM goal")
-cursor.execute("DELETE FROM item")
 cursor.execute("DELETE FROM game")
 
 # Drop tables if they exist
