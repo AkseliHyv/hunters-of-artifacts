@@ -3,7 +3,7 @@ from itemDictionary import *
 import random
 
 def common_event_handler(player, data, moves_taken):
-    roll = random.randint(1, 4)
+    roll = random.randint(1, 8)
 
     if roll == 1:
         # Hidden Terminal Pass encounter
