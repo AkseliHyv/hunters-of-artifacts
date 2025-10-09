@@ -468,11 +468,12 @@ def handle_steal(player):
     artifacts_columns = [desc[0] for desc in cursor.description]
     artifacts = [dict(zip(artifacts_columns, row)) for row in cursor.fetchall()]
     while True:
+        print("\nArtifacts you can steal:")
         for i, artifact in enumerate(artifacts, start=1): # List artifacts
             print(f"{i}. {artifact['screen_name']} - {artifact['name']} ({artifact['id']})")
         option = input("\nChoose an option (Option number/cancel): ")
         if option.lower() == "cancel":
-            continue
+            return 0
         if not option.isdigit():
             print("Invalid option.")
             continue
@@ -487,6 +488,7 @@ def handle_steal(player):
                 return 1
             else:
                 print("Canceled.")
+                continue
         else:
             print("Invalid option, number out of range.")
             continue

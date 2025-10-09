@@ -30,11 +30,10 @@ while not game_ended:
                     "5. Shop (unlocked!)" if data["game_data"]["round"] == data["game_data"]["max_round"] // 2
                     else "5. Shop (locked)")
 
-        steal_text = ("\n6. Steal" if can_steal(player) else
-                    "")
-
         # Player’s turn loop
         while data['game_data']["moves"] > 0:
+            steal_text = ("\n6. Steal" if can_steal(player) else
+                          "")
             print(
                 f"\n{player['screen_name']}'s turn "
                 f"({data['game_data']['moves']} moves left):\n"
