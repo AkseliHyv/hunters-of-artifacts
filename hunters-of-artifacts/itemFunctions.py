@@ -159,12 +159,12 @@ def gamblers_coin(player):
     if random.random() < 0.5:
         # Success
         print("The coin landed on heads! Success!")
-        cursor.execute("SELECT id FROM active_effect WHERE player_id = %s and effect_name = 'Gambler's Lucky Coin")
+        cursor.execute("SELECT id FROM active_effect WHERE player_id = %s and effect_name = %s", (player["id"], "Gambler's Lucky Coin",))
         response = cursor.fetchone()
 
         if response is None:
             # Add the effect
-            cursor.execute("""INSERT INTO active_effect (effect_name, duration, player_id) VALUES (%s, %s, %s)""",
+            cursor.execute("INSERT INTO active_effect (effect_name, duration, player_id) VALUES (%s, %s, %s)",
                            ("Gambler's Lucky Coin", 2, player["id"])) # Unique implementation, 2 not 3
         else:
             # Add onto existing effect
@@ -175,7 +175,7 @@ def gamblers_coin(player):
     else:
         # Failure
         print("The coin landed on tails! Failure!")
-        cursor.execute("SELECT id FROM active_effect WHERE player_id = %s and effect_name = 'Gambler's Lucky Coin")
+        cursor.execute("SELECT id FROM active_effect WHERE player_id = %s and effect_name = %s", (player["id"], "Gambler's Lucky Coin Failure",))
         response = cursor.fetchone()
 
         if response is None:
@@ -225,7 +225,7 @@ def finnicky_teleporter(player):
             print("As soon as you activate the machine, it violently explodes!")
             print("The blast knocks you unconcious, and you wake up after a long time has already passed.")
             input("Press enter to continue...")
-            return False, 1000
+            return True, 1000
     else:
         return False, 0
 

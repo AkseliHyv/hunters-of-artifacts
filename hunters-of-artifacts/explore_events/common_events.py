@@ -196,5 +196,6 @@ def common_event_handler(player, data, moves_taken):
         else:
             print("\nYou ignore the broken vending machine.")
 
+    player['co2_budget'] = round(player['co2_budget'], 2)
     input("Press enter to continue...")
     return moves_taken

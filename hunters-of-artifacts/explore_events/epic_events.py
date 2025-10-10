@@ -131,5 +131,6 @@ def epic_event_handler(player, data, moves_taken):
         else:
             print("\nYou ignore the man.")
 
+    player['co2_budget'] = round(player['co2_budget'], 2)
     input("Press Enter to continue...")
     return moves_taken

@@ -274,7 +274,7 @@ def travel(new_location, player, price, distance):
     # Update the location
     player["location"] = new_location
     player["co2_consumed"] += distance
-    player["co2_budget"] -= price
+    player["co2_budget"] = round(player['co2_budget'] + price, 2)
 
 # Handle user travel selection
 def handle_travel(player):
@@ -538,9 +538,9 @@ def show_items(player):
         player_item_dict[i] = name
         try:
             item_data = item_dictionary[name]
-            line = f""" {i}. {count}x {name}:
-            - {item_data["description"]}
-            - {item_data["rarity"]}\n"""
+            line = (f"{i}. {count}x {name}:\n"+
+            f"- {item_data['description']}\n"+
+            f"- {item_data['rarity']}\n")
             full_text += line
         except KeyError:
             line = f""" {i}. {count}x {name}:
