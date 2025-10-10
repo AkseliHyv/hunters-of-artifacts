@@ -396,7 +396,7 @@ def list_airports(player, range_km):
     input("Press Enter to continue...")
 
 def handle_info(player):
-    print(f"\nYour information:\nLocation: {player['location']}\nMoney: {round(player['co2_budget'], 2)}€\nTravelled: {player['co2_consumed']}km")
+    print(f"\nYour information:\nLocation: {player['location']}\nMoney: {round(player['co2_budget'], 2)}€\nTravelled: {round(player['co2_consumed'], 2)}km")
     cursor.execute(
         """
         SELECT 
