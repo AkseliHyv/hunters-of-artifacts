@@ -274,7 +274,7 @@ def travel(new_location, player, price, distance):
     # Update the location
     player["location"] = new_location
     player["co2_consumed"] += distance
-    player["co2_budget"] = round(player['co2_budget'] + price, 2)
+    player["co2_budget"] = round(player['co2_budget'] - price, 2)
 
 # Handle user travel selection
 def handle_travel(player):
