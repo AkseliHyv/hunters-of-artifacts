@@ -470,7 +470,7 @@ def handle_steal(player):
     while True:
         print("\nArtifacts you can steal:")
         for i, artifact in enumerate(artifacts, start=1): # List artifacts
-            print(f"{i}. {artifact['screen_name']} - {artifact['name']} ({artifact['id']})")
+            print(f"{i}. {artifact['screen_name']} - {artifact['name']}")
         option = input("\nChoose an option (Option number/cancel): ")
         if option.lower() == "cancel":
             return 0
@@ -484,7 +484,7 @@ def handle_steal(player):
             confirm = input(f"Would you like to steal it? (yes/no): ")
             if confirm.lower() == "yes":
                 steal_artifact(player["id"], selected_artifact["id"])
-                print(f"\nHehe, {selected_artifact['name']} successfully stolen.")
+                print(f"\n{selected_artifact['name']} successfully stolen.")
                 return 1
             else:
                 print("Canceled.")
