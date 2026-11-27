@@ -219,10 +219,13 @@ async function switchMove(initial) {
             const res = await req.json();
             if (res.game_ended) {
                 console.log(res);
-                for (const i in res.categories) {
-                    const data = res.categories[i];
-                    window.alert(`${data.category}\n${data.text}`)
-                }
+                const [intro, ...results] = res.categories;
+                await showDialog({
+                    title: "Game over",
+                    text: intro ? intro.text : "",
+                    rows: results.map((data) => [data.category.replace(/:$/, ""), data.text]),
+                    okLabel: "Back to games",
+                });
                 await exitGame();
                 game_ended = true;
             }
@@ -539,7 +542,7 @@ async function eventNextState(choice) {
         const res = await req.json();
 
         if (res.event === "Not enough moves to explore more.") {
-            window.alert("Not enough moves to explore more.");
+            showDialog({ title: "Out of moves", text: "You don't have enough moves left to explore. End your turn to continue." });
             return;
         }
         else if (res.event === "final") {
@@ -548,7 +551,7 @@ async function eventNextState(choice) {
         }
 
         if (res.error) {
-            window.alert(res.error);
+            showDialog({ title: "Something went wrong", text: res.error });
             return;
         }
 
@@ -615,7 +618,7 @@ async function openItemsScreen() {
 }
 
 async function useItem(item, element) {
-    const confirmUse = window.confirm(`Do you want to use ${item.name}?`);
+    const confirmUse = await showDialog({ title: `Use ${item.name}?`, text: item.description, okLabel: "Use item", cancelLabel: "Cancel" });
     if(confirmUse) {
         await fetch(`${appState.backendBaseUrl}/games/${appState.gameId}/player/items/${item.name}/use-item`, {
             method: "POST",
@@ -636,7 +639,7 @@ async function useItem(item, element) {
                 updateData();
                 element.parentNode.removeChild(element);
             }
-            window.alert(res.message);
+            showDialog({ title: item.name, text: res.message });
         });
     }
 }
@@ -663,8 +666,8 @@ async function openShopScreen() {
             item_element.innerHTML = `<img src="./assets/images/items/${item.name}.png" alt="${item.name}">`;
             item_element.setAttribute('title', `Name: ${item.name} \nDescription: ${item.description}`);
             
-            item_element.addEventListener("click", () => {
-                const confirmPurchase = window.confirm(`Do you want to purchase ${item.name} for ${item.price}€?`);
+            item_element.addEventListener("click", async () => {
+                const confirmPurchase = await showDialog({ title: `Buy ${item.name} for ${item.price}€?`, text: item.description, okLabel: "Buy", cancelLabel: "Cancel" });
                 if(confirmPurchase) {
                     buyItem(item.id);
                 }
@@ -709,7 +712,7 @@ async function buyItem(itemId) {
     }).then(async (req) => {
         updateData();
         const res = await req.json();
-        window.alert(res.message);
+        showDialog({ title: "Shop", text: res.message });
     });
 }
 

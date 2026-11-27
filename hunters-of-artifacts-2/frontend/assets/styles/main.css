@@ -137,6 +137,7 @@ input:focus-visible,
 
 #continue-game,
 #start-move,
+#message-ok,
 #game-create-form .modal-buttons button:last-child {
     background: var(--gold);
     border-color: var(--gold);
@@ -146,6 +147,7 @@ input:focus-visible,
 
 #continue-game:not(:disabled):hover,
 #start-move:hover,
+#message-ok:hover,
 #game-create-form .modal-buttons button:last-child:hover {
     background: var(--gold-hover);
     border-color: var(--gold-hover);
@@ -908,6 +910,56 @@ input:focus-visible,
     gap: 12px;
     justify-content: space-between;
     margin-top: 4px;
+}
+
+#message-modal .modal-inner {
+    width: 420px;
+    max-width: calc(100vw - 64px);
+    min-width: 0;
+    align-items: stretch;
+}
+
+#message-modal h1 {
+    font-size: 26px;
+}
+
+#message-text:empty {
+    display: none;
+}
+
+#message-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+}
+
+#message-rows:empty {
+    display: none;
+}
+
+#message-rows div {
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--navy-700);
+}
+
+#message-rows dt {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gold);
+}
+
+#message-rows dd {
+    margin: 2px 0 0;
+}
+
+#message-modal .modal-buttons {
+    justify-content: flex-end;
+}
+
+#message-cancel[hidden] {
+    display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

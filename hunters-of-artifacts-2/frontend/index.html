@@ -186,6 +186,21 @@
         </div>
     </dialog>
 
+    <!-- Message modal -->
+    <dialog id="message-modal" class="modal tile">
+        <form method="dialog" class="modal-inner">
+            <div class="header">
+                <h1 id="message-title"></h1>
+                <p id="message-text"></p>
+            </div>
+            <dl id="message-rows"></dl>
+            <div class="modal-buttons">
+                <button value="cancel" class="primary-button" id="message-cancel">Cancel</button>
+                <button value="ok" class="primary-button" id="message-ok">OK</button>
+            </div>
+        </form>
+    </dialog>
+
     <!-- Libraries, helpers and main script file -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
