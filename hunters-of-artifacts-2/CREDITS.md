@@ -28,3 +28,7 @@ The explore screen backgrounds are photos from Unsplash, used under the Unsplash
 
 - `frontend/assets/images/explore-background.webp`: [empty airport terminal with check-in counters](https://unsplash.com/photos/empty-airport-terminal-with-rows-of-check-in-counters-PRUoak89kCQ)
 - `frontend/assets/images/explore-background-2.webp`: [long hallway with a sign above it](https://unsplash.com/photos/a-long-hallway-with-a-sign-above-it-E6ZyHL_UEKw)
+
+## Map
+
+The player marker (`frontend/assets/images/pawn.png` and `pawn-selected.png`) is [Pawn](https://game-icons.net/1x1/lorc/pawn.html) by Lorc from game-icons.net, CC BY 3.0, recoloured. Map tiles are Esri's World Dark Gray Canvas (&copy; Esri, DeLorme, NAVTEQ).

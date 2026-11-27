@@ -18,8 +18,8 @@
     --rarity-epic: #b57bff;
     --rarity-legendary: #ff8a3d;
 
-    --primary-hover-bg: #1b2475;
-    --target-hover-bg: #c98a10;
+    --primary-hover-bg: #8f98c4;
+    --target-hover-bg: #f2b640;
 
     --radius-sm: 6px;
     --radius-md: 10px;
@@ -439,6 +439,33 @@ input:focus-visible,
 .leaflet-bar a:hover {
     background: var(--navy-700);
     color: var(--text);
+}
+
+.leaflet-container {
+    background: #262629;
+}
+
+.leaflet-control-attribution.leaflet-control {
+    background: rgba(16, 23, 58, 0.8);
+    color: var(--text-muted);
+}
+
+.leaflet-control-attribution a {
+    color: var(--text);
+}
+
+.route-line {
+    animation: route-flow 0.9s linear infinite;
+}
+
+@keyframes route-flow {
+    to {
+        stroke-dashoffset: -14;
+    }
+}
+
+.pawn-marker {
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
 }
 
 .leaflet-bar a.leaflet-disabled,
@@ -885,5 +912,9 @@ input:focus-visible,
 @media (prefers-reduced-motion: reduce) {
     * {
         transition: none !important;
+    }
+
+    .route-line {
+        animation: none;
     }
 }
