@@ -22,30 +22,23 @@
         <div id="tiles-left">
             <div id="actions-and-map">
                 <div id="actions">
-                    <div>
-                        <div id="current-round" class="tile">
-                            <h3>Current round: <span id="current-round-number"></span></h3>
+                    <section id="player-card" aria-label="Current player">
+                        <span id="player-turn-info" class="player-name"></span>
+                        <div class="player-stats">
+                            <span>Round <span id="current-round-number"></span></span>
+                            <span id="account-balance-info"></span>
+                            <span id="moves-info"></span>
+                            <span id="distance-travelled-info"></span>
                         </div>
-                        <div id="player-info">
-                            <div class="tile">
-                                <span id="player-turn-info" class="font-bold">Players turn</span>
-                                <span id="moves-info" class="secondary-font-color">x moves left</span>
-                            </div>
-                            <div class="tile">
-                                <span id="account-balance-info" class="font-bold">x&euro;</span>
-                                <span id="distance-travelled-info" class="secondary-font-color">x km travelled</span>
-                            </div>
-                        </div>
-
-                    </div>
-                    <div id="actions-list" class="tile">
-                        <button class="primary-button" id="explore-action">1. Explore</button>
-                        <button class="primary-button" id="travel-action">2. Travel</button>
-                        <button class="primary-button" id="item-action">3. Items</button>
-                        <button class="primary-button" id="shop-action">4. Shop</button>
-                        <button class="primary-button" id="end-turn-action">5. End Turn</button>
-                        <button class="primary-button" id="quit-action">6. Quit</button>
-                    </div>
+                    </section>
+                    <nav id="actions-list" aria-label="Actions">
+                        <button class="menu-button" id="explore-action"><span class="material-icons" aria-hidden="true">travel_explore</span>Explore</button>
+                        <button class="menu-button" id="travel-action"><span class="material-icons" aria-hidden="true">flight_takeoff</span>Travel</button>
+                        <button class="menu-button" id="item-action"><span class="material-icons" aria-hidden="true">backpack</span>Items</button>
+                        <button class="menu-button" id="shop-action"><span class="material-icons" aria-hidden="true">storefront</span>Shop</button>
+                        <button class="menu-button" id="end-turn-action"><span class="material-icons" aria-hidden="true">skip_next</span>End turn</button>
+                        <button class="menu-button" id="quit-action"><span class="material-icons" aria-hidden="true">logout</span>Quit</button>
+                    </nav>
                 </div>
                 <div id="main-screen" class="tile"> 
                     <div id="explore">

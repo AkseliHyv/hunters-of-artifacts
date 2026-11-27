@@ -1,12 +1,23 @@
 /* Color variables */
 
 :root {
-    --primary-bg: #e6e6ff;
-    --primary-hover-bg: #000080ff;
-    --target-hover-bg: #0000b4ff;
-    --primary-border: #ccccff;
-    --primary-font-color: #0d0d0d;
-    --secondary-font-color: #404040;
+    --navy-900: #10173a;
+    --navy-800: #161f4a;
+    --navy-700: #1f2a5c;
+    --navy-600: #2b3874;
+    --line: #2f3b78;
+    --text: #eef0fa;
+    --text-muted: #a6acd0;
+    --gold: #f2b640;
+    --gold-hover: #ffc95e;
+    --gold-ink: #241a02;
+    --danger: #e5484d;
+
+    --primary-hover-bg: #1b2475;
+    --target-hover-bg: #c98a10;
+
+    --radius-sm: 6px;
+    --radius-md: 10px;
 }
 
 /* Font */
@@ -14,22 +25,34 @@
 @font-face {
     font-family: "IBM Plex Sans";
     src: url("../fonts/IBMPlexSans-VariableFont_wdth,wght.ttf");
+    font-weight: 100 700;
+    font-stretch: 85% 100%;
 }
 
 /* Main styles and default browser style resets */
 
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
 body {
     padding: 0;
     margin: 0;
-    width: 100vw;
+    width: 100%;
     height: 100vh;
+    overflow: hidden;
     font-family: "IBM Plex Sans", sans-serif;
-    color: var(--primary-font-color);
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--text);
+    background: var(--navy-900);
 }
 
 h1, h2, h3, h4, h5, h6 {
     margin: 0;
-    font-weight: 500;
+    font-weight: 600;
+    font-stretch: 85%;
+    letter-spacing: 0.01em;
 }
 
 button {
@@ -37,7 +60,18 @@ button {
     cursor: pointer;
 }
 
+button:focus-visible,
+input:focus-visible,
+.radio-button-label:has(.radio-button:focus-visible) {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+}
+
 /* Elements */
+
+.modal {
+    color: var(--text);
+}
 
 .modal[open] {
     position: fixed;
@@ -45,67 +79,114 @@ button {
     top: 50%;
     transform: translateX(-50%) translateY(-50%);
     margin: 0;
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
 }
 
 .modal::backdrop {
-    backdrop-filter: blur(20px);
-    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(8px);
+    background: rgba(8, 12, 32, 0.7);
 }
 
 .tile {
-    background: var(--primary-bg);
-    border: solid 1px var(--primary-border);
+    background: var(--navy-800);
+    border: solid 1px var(--line);
+}
+
+.modal.tile {
+    border-radius: var(--radius-md);
+    box-shadow: 0 24px 60px rgba(4, 6, 20, 0.55);
+    padding: 16px;
 }
 
 .secondary-font-color {
-    color: var(--secondary-font-color);
+    color: var(--text-muted);
 }
 
 .font-bold {
-    font-weight: 500;
+    font-weight: 600;
 }
 
 .primary-button {
-    padding: 12px;
+    padding: 10px 16px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line);
+    color: var(--text);
+    text-align: center;
+    transition: background-color 120ms, border-color 120ms;
 }
 
 .primary-button:not(:disabled):hover {
-    background: var(--primary-hover-bg);
-    color: var(--primary-bg);
+    background: var(--navy-700);
+    border-color: var(--navy-600);
 }
 
 .primary-button:disabled {
-    color: var(--secondary-font-color);
+    color: var(--text-muted);
+    opacity: 0.6;
 }
 
 .primary-button:hover:disabled {
     cursor: default;
 }
 
+#continue-game,
+#start-move,
+#game-create-form .modal-buttons button:last-child {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: var(--gold-ink);
+    font-weight: 600;
+}
+
+#continue-game:not(:disabled):hover,
+#start-move:hover,
+#game-create-form .modal-buttons button:last-child:hover {
+    background: var(--gold-hover);
+    border-color: var(--gold-hover);
+}
+
+#continue-game:disabled {
+    background: transparent;
+    border-color: var(--line);
+    color: var(--text-muted);
+}
+
 .radio-button {
-    background-color: var(--primary-hover-bg);
     display: none;
 }
 
 .radio-button-label {
-    padding: 12px;
-}
-
-.radio-button-label:hover {
-    background-color: var(--primary-hover-bg);
-    color: var(--primary-bg);
+    display: flex;
+    flex-direction: column;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
     cursor: pointer;
 }
 
-.radio-button-label:has(.radio-button:checked)  {
-    background-color: var(--primary-hover-bg);
-    color: var(--primary-bg);
+.radio-button-label h3 {
+    font-size: 17px;
+}
+
+.radio-button-label span {
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+.radio-button-label:hover {
+    background-color: var(--navy-700);
+}
+
+.radio-button-label:has(.radio-button:checked) {
+    background-color: var(--navy-700);
+    border-color: var(--gold);
 }
 
 .inputs {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 10px;
 }
 
 .input-wrap {
@@ -115,10 +196,26 @@ button {
     width: 296px;
 }
 
+.input-wrap label {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
 .input-wrap input {
-    padding: 8px;
-    border: solid 1px var(--secondary-font-color);
-    border-radius: 0;
+    padding: 8px 10px;
+    font: inherit;
+    color: var(--text);
+    background: var(--navy-900);
+    border: solid 1px var(--line);
+    border-radius: var(--radius-sm);
+}
+
+.input-wrap input::placeholder {
+    color: #6f76a3;
+}
+
+.input-wrap input:focus {
+    border-color: var(--gold);
 }
 
 .input-with-button-wrap {
@@ -133,24 +230,41 @@ button {
     min-width: 0;
 }
 
+.input-with-button-wrap .material-icons {
+    padding: 6px;
+    border-radius: var(--radius-sm);
+    color: var(--text-muted);
+}
+
+.input-with-button-wrap .material-icons:hover {
+    color: var(--text);
+    background: var(--navy-700);
+}
+
+#add-player-input {
+    border-style: dashed;
+    color: var(--text-muted);
+}
+
 /* Layout */
 
 #layout {
     width: 100%;
     height: 100%;
     display: flex;
-    flex-wrap: wrap;
 }
 
 #tiles-left {
     flex-grow: 1;
     display: flex;
     flex-direction: column;
+    min-width: 0;
 }
 
 #actions-and-map {
     display: flex;
     flex-grow: 1;
+    min-height: 0;
 }
 
 #actions {
@@ -158,30 +272,102 @@ button {
     min-width: 256px;
     display: flex;
     flex-direction: column;
+    background: var(--navy-800);
+    border-right: 1px solid var(--line);
 }
 
-#player-info {
-    display: flex;
+#player-card {
+    margin: 16px;
+    padding: 16px;
+    border-radius: var(--radius-md);
+    background: var(--navy-700);
+    border: 1px solid var(--navy-600);
 }
 
-#player-info .tile {
-    flex-grow: 1;
-    padding: 8px;
-}
-
-#player-info .tile span {
+.player-name {
     display: block;
+    font-size: 26px;
+    font-weight: 600;
+    font-stretch: 85%;
+    line-height: 1.1;
+    color: var(--gold);
+    overflow-wrap: anywhere;
+}
+
+.player-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 12px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--navy-600);
+    font-size: 14px;
+    color: var(--text-muted);
+}
+
+.player-stats span {
+    font-variant-numeric: tabular-nums;
+}
+
+#current-round-number,
+#account-balance-info {
+    color: var(--text);
+    font-weight: 600;
 }
 
 #actions-list {
     flex-grow: 1;
     display: flex;
     flex-direction: column;
+    gap: 2px;
+    padding: 0 8px 16px;
+}
+
+.menu-button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    color: var(--text-muted);
+    font-weight: 500;
+    transition: background-color 120ms, color 120ms;
+}
+
+.menu-button .material-icons {
+    font-size: 20px;
+}
+
+.menu-button:hover {
+    background: var(--navy-700);
+    color: var(--text);
+}
+
+#layout:has(#explore[style*="flex"]) #explore-action,
+#layout:has(#items[style*="flex"]) #item-action,
+#layout:has(#shop[style*="flex"]) #shop-action,
+#layout:not(:has(#explore[style*="flex"], #items[style*="flex"], #shop[style*="flex"])) #travel-action {
+    background: var(--navy-700);
+    color: var(--text);
+    box-shadow: inset 3px 0 0 var(--gold);
+}
+
+#end-turn-action {
+    margin-top: auto;
+    color: var(--text);
+    border: 1px solid var(--line);
+}
+
+#quit-action:hover {
+    color: var(--danger);
 }
 
 #main-screen {
     width: 100%;
     display: flex;
+    min-width: 0;
+    background: var(--navy-900);
+    border: none;
 }
 
 #explore, #items, #shop {
@@ -196,14 +382,42 @@ button {
 }
 
 #selected-airport-information {
-    position: absolute;
-    right: 24px;
-    top: 24px;
-    z-index: 900;
-    padding: 12px;
+    display: none;
     /* display: is modified in main.js (and is either flex or none) */
+    position: absolute;
+    right: 20px;
+    top: 20px;
+    z-index: 900;
+    width: 260px;
+    padding: 16px;
     flex-direction: column;
-    gap: 12px;
+    gap: 6px;
+    border-radius: var(--radius-md);
+    box-shadow: 0 12px 32px rgba(4, 6, 20, 0.35);
+}
+
+#selected-airport-ident {
+    font-size: 24px;
+    color: var(--gold);
+}
+
+#selected-airport-name {
+    margin-bottom: 6px;
+}
+
+#selected-airport-information > div {
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+#selected-airport-travel {
+    margin-top: 8px;
+}
+
+#selected-airport-no-travel {
+    margin-top: 8px;
+    color: var(--text-muted);
+    font-size: 14px;
 }
 
 #map {
@@ -211,87 +425,170 @@ button {
     height: 100%;
 }
 
+.leaflet-bar a {
+    background: var(--navy-800);
+    color: var(--text);
+    border-bottom-color: var(--line);
+}
+
+.leaflet-bar a:hover {
+    background: var(--navy-700);
+    color: var(--text);
+}
+
+.leaflet-bar a.leaflet-disabled,
+.leaflet-bar a.leaflet-disabled:hover {
+    background: var(--navy-800);
+    color: var(--text-muted);
+    opacity: 0.5;
+}
+
 #explore {
-    background-image: url('../images/explore-background.webp');
+    background-image:
+        linear-gradient(rgba(10, 14, 40, 0.35), rgba(10, 14, 40, 0.35)),
+        url('../images/explore-background.webp');
     background-size: cover;
+    background-position: center;
 
     align-items: center;
     justify-content: center;
 }
 
 .action-button {
-    padding: 16px 32px;
-    background-color: var(--primary-hover-bg);
-    color: white;
-    font-size: 24px;
+    padding: 14px 40px;
+    background-color: var(--gold);
+    color: var(--gold-ink);
+    font-size: 22px;
+    font-weight: 600;
     text-align: center;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
+    box-shadow: 0 10px 30px rgba(4, 6, 20, 0.45);
 }
 
 .action-button:hover {
-    background-color: var(--target-hover-bg);
+    background-color: var(--gold-hover);
 }
 
 .event-container {
-    background-color: #000000bf;
-    color: white;
-    padding: 24px;
-    border-radius: 12px;
-    max-width: 600px;
+    background-color: rgba(16, 23, 58, 0.88);
+    backdrop-filter: blur(6px);
+    border: 1px solid var(--line);
+    color: var(--text);
+    padding: 28px;
+    border-radius: var(--radius-md);
+    max-width: 560px;
+    margin: 0 24px;
     text-align: center;
+    box-shadow: 0 24px 60px rgba(4, 6, 20, 0.5);
 }
 
 .event-text {
+    margin: 0;
     font-size: 20px;
+    line-height: 1.4;
 }
 
 .event-choices {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    margin-top: 16px;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.event-choices .action-button-sm {
+    background: transparent;
+    border: 1px solid var(--navy-600);
+    color: var(--text);
+}
+
+.event-choices .action-button-sm:first-child {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: var(--gold-ink);
+}
+
+.event-choices .action-button-sm:hover {
+    background: var(--navy-700);
+}
+
+.event-choices .action-button-sm:first-child:hover {
+    background: var(--gold-hover);
 }
 
 .action-button-sm {
-    padding: 12px 24px;
-    background-color: var(--primary-hover-bg);
-    color: white;
-    font-size: 18px;
+    padding: 10px 20px;
+    background-color: var(--gold);
+    color: var(--gold-ink);
+    font-size: 16px;
+    font-weight: 600;
     text-align: center;
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
 }
 
 .action-button-sm:hover {
-    background-color: var(--target-hover-bg);
+    background-color: var(--gold-hover);
 }
 
 #items {
-    background-color: dimgray;
+    flex-direction: column;
+    background: var(--navy-900);
+    overflow-y: auto;
+}
+
+#items::before {
+    content: "Your items";
+    display: block;
+    padding: 24px 32px 0;
+    font-size: 22px;
+    font-weight: 600;
+    font-stretch: 85%;
 }
 
 #item-grid {
     display: grid;
-    margin: 10px auto;
+    margin: 0;
+    padding: 20px 32px 32px;
 
-    grid-template-columns: auto auto auto auto auto auto auto auto auto;
+    grid-template-columns: repeat(auto-fill, 112px);
     align-content: flex-start;
-    gap: 10px;
+    gap: 14px;
+}
+
+#item-grid:empty::before {
+    content: "No items yet. Explore airports or visit the shop to find some.";
+    grid-column: 1 / -1;
+    color: var(--text-muted);
 }
 
 #item-grid .item {
-    background-color: #1414144d;
-    border: 1px black solid;
-    border-radius: 12px;
+    width: 112px;
+    height: 112px;
+    background-color: var(--navy-800);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    transition: border-color 120ms, background-color 120ms;
+}
+
+#item-grid .item:hover {
+    background-color: var(--navy-700);
+    border-color: var(--gold);
+}
+
+#item-grid .item img {
+    bottom: 50%;
+    transform: translate(-50%, 50%);
+    height: 64%;
 }
 
 #shop {
     background-image: url("../images/shop-background.webp");
     background-repeat: repeat;
+    overflow: hidden;
 }
 
 #shop-items {
     position: absolute;
-    
+
     left: 17%;
     top: 34%;
 
@@ -318,7 +615,7 @@ button {
 .item {
     position: relative;
     display: flex;
-    
+
     height: 90px;
     width: 90px;
 
@@ -332,19 +629,25 @@ button {
     bottom: 10px;
     left: 50%;
     transform: translateX(-50%);
+    transition: transform 120ms;
+}
+
+.shelf .item:hover img {
+    transform: translateX(-50%) translateY(-4px);
 }
 
 .item-price-label {
     position: absolute;
-    bottom: 0;
-    right: 0;
+    bottom: 2px;
+    right: 2px;
 
-    background-color: red;
-    color: white;
-    padding: 2px 4px;
+    background-color: var(--gold);
+    color: var(--gold-ink);
+    padding: 1px 6px;
     font-size: 12px;
-    font-weight: bold;
-    border-radius: 5px;
+    font-weight: 700;
+    border-radius: 4px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
 }
 
 #shop-sign {
@@ -367,17 +670,36 @@ button {
     display: flex;
     flex-direction: column;
     min-width: 256px;
+    background: var(--navy-800);
+    border-left: 1px solid var(--line);
+}
+
+#tiles-right .tile {
+    background: transparent;
+    border: none;
+}
+
+#tiles-right h3 {
+    font-size: 18px;
+    margin-bottom: 8px;
 }
 
 #artifacts {
     flex-grow: 1;
-    padding: 12px;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+#artifacts-list {
+    color: var(--text-muted);
 }
 
 .artifacts-of {
     width: 100%;
-    padding: 8px 0;
-    font-weight: bold;
+    padding: 10px 0 4px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
 }
 
 .artifacts-group {
@@ -390,7 +712,12 @@ button {
     width: 100%;
     display: flex;
     align-items: center;
-    min-height: 52px;
+    gap: 8px;
+    min-height: 44px;
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--navy-700);
+    color: var(--text);
 }
 
 .artifact-name {
@@ -400,12 +727,25 @@ button {
 
 .steal-button {
     display: block;
-    grow: 1;
+    padding: 6px 14px;
+    font-size: 14px;
 }
 
 #active-effects {
     flex-grow: 1;
-    padding: 12px;
+    padding: 20px;
+}
+
+#tiles-right #active-effects {
+    border-top: 1px solid var(--line);
+}
+
+#active-effects-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    color: var(--text-muted);
+    font-size: 14px;
 }
 
 #current-round {
@@ -420,6 +760,7 @@ button {
 #game-list {
     display: flex;
     flex-direction: column;
+    gap: 4px;
     width: 100%;
 }
 
@@ -431,8 +772,27 @@ button {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 12px;
+    gap: 16px;
     padding: 12px;
+    min-width: 360px;
+}
+
+.modal-inner .header {
+    text-align: center;
+}
+
+.modal-inner h1 {
+    font-size: 32px;
+    line-height: 1.1;
+}
+
+.modal-inner .header p {
+    margin: 8px 0 0;
+    color: var(--text-muted);
+}
+
+#switch-modal-name {
+    color: var(--gold);
 }
 
 .modal-header {
@@ -442,5 +802,13 @@ button {
 .modal-buttons {
     display: flex;
     width: 100%;
+    gap: 12px;
     justify-content: space-between;
+    margin-top: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+    }
 }
