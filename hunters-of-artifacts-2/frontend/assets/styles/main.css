@@ -13,6 +13,11 @@
     --gold-ink: #241a02;
     --danger: #e5484d;
 
+    --rarity-common: #d9deea;
+    --rarity-rare: #4fa3ff;
+    --rarity-epic: #b57bff;
+    --rarity-legendary: #ff8a3d;
+
     --primary-hover-bg: #1b2475;
     --target-hover-bg: #c98a10;
 
@@ -581,35 +586,114 @@ input:focus-visible,
 }
 
 #shop {
-    background-image: url("../images/shop-background.webp");
-    background-repeat: repeat;
-    overflow: hidden;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 24px 32px 40px;
+    overflow-y: auto;
+    background:
+        radial-gradient(ellipse 70% 45% at 50% 0%, rgba(120, 140, 255, 0.10), transparent 70%),
+        linear-gradient(to bottom, var(--navy-900) 0%, var(--navy-900) 72%, #0b1029 100%);
+}
+
+#shop-sign {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+    padding: 14px 18px 14px 14px;
+    background: #0a0f26;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    box-shadow: 0 12px 30px rgba(4, 6, 20, 0.5);
+}
+
+#shop-sign .material-icons {
+    font-size: 40px;
+    color: var(--text);
+}
+
+#shop-sign h2 {
+    font-size: 38px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0;
+    color: var(--text);
+}
+
+#shop-sign img {
+    width: 52px;
+    height: 52px;
+    margin-left: 8px;
+    padding: 8px;
+    border-radius: 50%;
+    background: var(--gold);
 }
 
 #shop-items {
-    position: absolute;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    width: 100%;
+    max-width: 860px;
+    margin-block: auto;
+}
 
-    left: 17%;
-    top: 34%;
+.case-common { --case: var(--rarity-common); }
+.case-rare { --case: var(--rarity-rare); }
+.case-epic { --case: var(--rarity-epic); }
+.case-legendary { --case: var(--rarity-legendary); }
 
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
+.case {
+    position: relative;
+    padding: 14px 18px 18px;
+    border-radius: var(--radius-md);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    background:
+        radial-gradient(ellipse 75% 45% at 50% 100%, color-mix(in srgb, var(--case) 18%, transparent), transparent 70%),
+        rgba(255, 255, 255, 0.02);
+}
+
+.case-label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--case);
 }
 
 .shelf {
     display: flex;
-    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 10px;
+    min-height: 120px;
+}
 
-    background-image: url("../images/shelf.png");
-    background-size: contain;
-    background-repeat: no-repeat;
-    background-position-y: bottom;
+.shelf:empty::before {
+    content: "Not in stock yet";
+    align-self: center;
+    margin: 0 auto;
+    color: var(--text-muted);
+    font-size: 14px;
+}
 
-    padding: 0 20px;
+.shelf .item {
+    width: 104px;
+    height: 112px;
+}
 
-    height: 90px;
-    width: 400px;
+.shelf .item img {
+    height: 60%;
+    bottom: 30px;
+    filter: drop-shadow(0 0 12px color-mix(in srgb, var(--case) 40%, transparent));
+}
+
+.shelf .item .item-price-label {
+    right: auto;
+    left: 50%;
+    bottom: 0;
+    transform: translateX(-50%);
 }
 
 .item {
@@ -648,21 +732,6 @@ input:focus-visible,
     font-weight: 700;
     border-radius: 4px;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
-}
-
-#shop-sign {
-    position: absolute;
-    top: 0;
-    left: 50%;
-    transform: translateX(-50%);
-
-    width: 300px;
-}
-
-#shopkeeper {
-    position: absolute;
-    right: 0;
-    bottom: 0;
 }
 
 #tiles-right {

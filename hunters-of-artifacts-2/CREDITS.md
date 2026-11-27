@@ -19,3 +19,5 @@ Item icons in `frontend/assets/images/items/` are from [game-icons.net](https://
 | Chrono Locket | [Gyroscope](https://game-icons.net/1x1/caro-asercion/gyroscope.html) | Caro Asercion |
 | Hidden Terminal Pass | [Subway pass](https://game-icons.net/1x1/caro-asercion/subway-pass.html) | Caro Asercion |
 | Energy Drink | [Soda can](https://game-icons.net/1x1/guard13007/soda-can.html) | Guard13007 |
+
+The plane on the shop sign (`frontend/assets/images/plane.png`) is [Commercial airplane](https://game-icons.net/1x1/delapouite/commercial-airplane.html) by Delapouite, under the same license.
