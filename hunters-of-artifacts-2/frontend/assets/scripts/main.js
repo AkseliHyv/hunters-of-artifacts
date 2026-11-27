@@ -303,7 +303,7 @@ async function updateData() {
     // Update html elements
     elements.info.player.innerHTML = appState.playerTurn.name;
     elements.info.accountBalance.innerHTML = appState.playerTurn.money + '€';
-    elements.info.distanceTravelled.innerHTML = appState.playerTurn.travelled + 'km travelled';
+    elements.info.distanceTravelled.innerHTML = appState.playerTurn.travelled + ' km travelled';
     elements.info.moves.innerHTML = appState.playerTurn.movesLeft + ' moves left';
 
     // Show active effects
@@ -318,14 +318,15 @@ async function updateData() {
     elements.info.artifactsList.innerHTML = "";
     if (appState.gameInfo.artifacts.length == 0) elements.info.artifactsList.innerHTML = 'Nobody owns any artifacts yet.';
     for (const player of appState.players) {
-        const title = createElement("div", { className: "artifacts-of" });
-        title.textContent = `${player.name}'s Artifacts:`;
-        elements.info.artifactsList.appendChild(title);
-
         // Filter artifacts for player
         const userArtifacts = appState.gameInfo.artifacts.filter(
             artifact => artifact.player_id == player.id
         );
+        if (userArtifacts.length == 0) continue;
+
+        const title = createElement("div", { className: "artifacts-of" });
+        title.textContent = player.name;
+        elements.info.artifactsList.appendChild(title);
 
         for (const artifact of userArtifacts) {
             const artifactDiv = createElement("div", { className: "artifact" });

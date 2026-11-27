@@ -274,7 +274,7 @@ input:focus-visible,
 
 #actions {
     width: 20%;
-    min-width: 256px;
+    min-width: 272px;
     display: flex;
     flex-direction: column;
     background: var(--navy-800);
@@ -301,7 +301,7 @@ input:focus-visible,
 
 .player-stats {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: auto 1fr;
     gap: 6px 12px;
     margin-top: 12px;
     padding-top: 12px;
@@ -312,6 +312,7 @@ input:focus-visible,
 
 .player-stats span {
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
 
 #current-round-number,
