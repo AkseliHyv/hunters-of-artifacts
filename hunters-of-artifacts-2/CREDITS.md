@@ -1,0 +1,21 @@
+# Credits
+
+## Item icons
+
+Item icons in `frontend/assets/images/items/` are from [game-icons.net](https://game-icons.net), licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). They have been recoloured to match each item's rarity.
+
+| Item | Icon | Author |
+|---|---|---|
+| Magical Stopwatch | [Stopwatch](https://game-icons.net/1x1/lorc/stopwatch.html) | Lorc |
+| Gambler's Lucky Coin | [Crown coin](https://game-icons.net/1x1/lorc/crown-coin.html) | Lorc |
+| The Air Baron's Ledger | [Bookmarklet](https://game-icons.net/1x1/lorc/bookmarklet.html) | Lorc |
+| Discount Voucher | [Ticket](https://game-icons.net/1x1/delapouite/ticket.html) | Delapouite |
+| Finnicky Teleporter | [Star gate](https://game-icons.net/1x1/delapouite/star-gate.html) | Delapouite |
+| Player Locator | [GPS](https://game-icons.net/1x1/delapouite/gps.html) | Delapouite |
+| Prism of Possibilities | [Prism](https://game-icons.net/1x1/delapouite/prism.html) | Delapouite |
+| Suspicious Package | [Cardboard box closed](https://game-icons.net/1x1/delapouite/cardboard-box-closed.html) | Delapouite |
+| Vault of Infinite Wealth | [Strongbox](https://game-icons.net/1x1/delapouite/strongbox.html) | Delapouite |
+| Extra Ticket | [Boarding pass](https://game-icons.net/1x1/caro-asercion/boarding-pass.html) | Caro Asercion |
+| Chrono Locket | [Gyroscope](https://game-icons.net/1x1/caro-asercion/gyroscope.html) | Caro Asercion |
+| Hidden Terminal Pass | [Subway pass](https://game-icons.net/1x1/caro-asercion/subway-pass.html) | Caro Asercion |
+| Energy Drink | [Soda can](https://game-icons.net/1x1/guard13007/soda-can.html) | Guard13007 |
