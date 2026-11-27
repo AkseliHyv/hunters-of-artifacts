@@ -3,7 +3,7 @@ from backend.items.item_functions import *
 
 hidden_terminal_pass = Item(
       'Hidden Terminal Pass',
-      'Explore once without losing moves, this turn.',
+      'Your next explore this turn costs no moves.',
       True,
       1,
       'common',
@@ -12,7 +12,7 @@ hidden_terminal_pass = Item(
 
 energy_drink = Item(
       'Energy Drink',
-      'Grants +1 move.',
+      'Gain +1 move this turn.',
       True,
       0,
       'common',
@@ -21,7 +21,7 @@ energy_drink = Item(
 
 discount_voucher = Item(
       'Discount Voucher',
-      'Flights for this turn are 20% cheaper. Multiple uses adds to duration.',
+      'Flights cost 20% less this turn. Each use adds 1 turn.',
       True,
       1,
       'common',
@@ -30,7 +30,7 @@ discount_voucher = Item(
 
 extra_ticket = Item(
       'Extra Ticket',
-      'Allows a flight under 1000km to be taken for free, this  turn.',
+      'Your next flight under 1000 km this turn is free.',
       True,
       1,
       'rare',
@@ -39,7 +39,7 @@ extra_ticket = Item(
 
 gamblers_lucky_coin = Item(
       "Gambler's Lucky Coin",
-      '50% chance to give +1 moves for 3 turns, 50% chance for -1 moves for 2 turns. Multiple uses adds to duration.',
+      '50% chance to gain +1 move for 3 turns, 50% chance to lose 1 move for 2 turns. Each use adds to the duration.',
       True,
       0,
       'rare',
@@ -48,7 +48,7 @@ gamblers_lucky_coin = Item(
 
 #player_locator = Item(
       #'Player Locator',
-      #'Reveal the exact location of one person.',
+      #'Reveals where one other player is.',
       #True,
       #0,
       #'epic',
@@ -57,7 +57,7 @@ gamblers_lucky_coin = Item(
 
 magical_stopwatch = Item(
       'Magical Stopwatch',
-      'Grants +1 move, and +1 move for next 2 turns. Multiple uses adds to duration.',
+      'Gain +1 move this turn and on your next 2 turns. Each use adds 2 turns.',
       True,
       2,
       'epic',
@@ -66,7 +66,7 @@ magical_stopwatch = Item(
 
 finnicky_teleporter = Item(
       'Finnicky Teleporter',
-      'teleport you to entered location',
+      'Your next flight this turn is free, no matter the distance.',
       True,
       1,
       'legendary',
@@ -75,7 +75,7 @@ finnicky_teleporter = Item(
 
 suspicious_package = Item(
       'Suspicious Package',
-      'While you feel an urge to hold onto it, you have no longer have a desire to open it. Usage unknown.',
+      'You feel an urge to hold onto it, but no desire to open it. Usage unknown.',
       False,
       0,
       'legendary',
@@ -84,7 +84,7 @@ suspicious_package = Item(
 
 air_barons_ledger = Item(
       "The Air Baron's Ledger",
-      'All flights you take cost 30% less. One of the legendary artifacts.',
+      'All your flights cost 20% less. Legendary artifact.',
       False,
       0,
       'artifact',
@@ -93,7 +93,7 @@ air_barons_ledger = Item(
 
 chrono_locket = Item(
       'Chrono Locket',
-      'Grants +1 move every turn. One of the legendary artifacts.',
+      'Gain +1 move every turn. Legendary artifact.',
       False,
       0,
       'artifact',
@@ -102,7 +102,7 @@ chrono_locket = Item(
 
 vault_of_infinite_wealth = Item(
       'Vault of Infinite Wealth',
-      'Grants +750€ every turn. One of the legendary artifacts.',
+      'Gain 750 € every turn. Legendary artifact.',
       False,
       0,
       'artifact',
@@ -111,7 +111,7 @@ vault_of_infinite_wealth = Item(
 
 prism_of_possibilities = Item(
       'Prism of Possibilities',
-      'Grants +3 to luck modifier. One of the legendary artifacts.',
+      'Gain +3 luck. Legendary artifact.',
       False,
       0,
       'artifact',
