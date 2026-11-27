@@ -459,6 +459,12 @@ input:focus-visible,
     justify-content: center;
 }
 
+#explore[data-background="2"] {
+    background-image:
+        linear-gradient(rgba(10, 14, 40, 0.35), rgba(10, 14, 40, 0.35)),
+        url('../images/explore-background-2.webp');
+}
+
 .action-button {
     padding: 14px 40px;
     background-color: var(--gold);

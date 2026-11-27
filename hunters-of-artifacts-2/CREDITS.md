@@ -21,3 +21,10 @@ Item icons in `frontend/assets/images/items/` are from [game-icons.net](https://
 | Energy Drink | [Soda can](https://game-icons.net/1x1/guard13007/soda-can.html) | Guard13007 |
 
 The plane on the shop sign (`frontend/assets/images/plane.png`) is [Commercial airplane](https://game-icons.net/1x1/delapouite/commercial-airplane.html) by Delapouite, under the same license.
+
+## Explore backgrounds
+
+The explore screen backgrounds are photos from Unsplash, used under the Unsplash License:
+
+- `frontend/assets/images/explore-background.webp`: [empty airport terminal with check-in counters](https://unsplash.com/photos/empty-airport-terminal-with-rows-of-check-in-counters-PRUoak89kCQ)
+- `frontend/assets/images/explore-background-2.webp`: [long hallway with a sign above it](https://unsplash.com/photos/a-long-hallway-with-a-sign-above-it-E6ZyHL_UEKw)

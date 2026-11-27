@@ -256,6 +256,8 @@ async function switchMove(initial) {
     elements.info.moves.innerHTML = `${appState.playerTurn.movesLeft} moves left`;
     elements.info.currentRoundNumber.innerHTML = `${appState.gameInfo.current_round}/${appState.gameInfo.max_round}`;
 
+    elements.screens.explore.dataset.background = Math.random() < 0.5 ? "1" : "2";
+
     // Show player turn modal
     elements.moveSwitch.name.innerHTML = appState.playerTurn.name;
     elements.moveSwitch.dialog.showModal();
