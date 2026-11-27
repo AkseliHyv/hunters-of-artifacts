@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hunters of Artifacts</title>
+    <meta name="description"
+        content="Local multiplayer browser game where players compete to earn the most points by the end of the game. Inspired by the games Afrikan Tähti and Mario Party, the game combines unique items, events, and exploration to create a competitive experience.">
+    <meta name="keywords" content="Hunters of Artifacts,browser game,local multiplayer,Afrikan Tähti,Mario Party">
+    <meta name="author" content="Akseli Hyvönen">
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+        crossorigin="">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons"
+        rel="stylesheet">
+    <link href="./assets/styles/main.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Main layout -->
+    <main id="layout">
+        <div id="tiles-left">
+            <div id="actions-and-map">
+                <div id="actions">
+                    <div>
+                        <div id="current-round" class="tile">
+                            <h3>Current round: <span id="current-round-number"></span></h3>
+                        </div>
+                        <div id="player-info">
+                            <div class="tile">
+                                <span id="player-turn-info" class="font-bold">Players turn</span>
+                                <span id="moves-info" class="secondary-font-color">x moves left</span>
+                            </div>
+                            <div class="tile">
+                                <span id="account-balance-info" class="font-bold">x&euro;</span>
+                                <span id="distance-travelled-info" class="secondary-font-color">x km travelled</span>
+                            </div>
+                        </div>
+
+                    </div>
+                    <div id="actions-list" class="tile">
+                        <button class="primary-button" id="explore-action">1. Explore</button>
+                        <button class="primary-button" id="travel-action">2. Travel</button>
+                        <button class="primary-button" id="item-action">3. Items</button>
+                        <button class="primary-button" id="shop-action">4. Shop</button>
+                        <button class="primary-button" id="end-turn-action">5. End Turn</button>
+                        <button class="primary-button" id="quit-action">6. Quit</button>
+                    </div>
+                </div>
+                <div id="main-screen" class="tile"> 
+                    <div id="explore">
+                        <div id="explore-screen">
+                        </div>
+                    </div>
+                    <div id="map-outer">
+                        <div id="selected-airport-information" class="tile">
+                            <h3 id="selected-airport-ident"></h3>
+                            <span id="selected-airport-name"></span>
+                            <div><span>Flight distance: </span><span id="selected-airport-flight-distance"></span></div>
+                            <div><span>Flight price: </span><span id="selected-airport-flight-price"></span>&euro;</div>
+                            <button id="selected-airport-travel" class="action-button-sm">Travel</button>
+                            <span id="selected-airport-no-travel">You can&apos;t travel here.</span>
+                        </div>
+                        <div id="map">
+                        </div>
+                    </div>
+                    <div id="items">
+                        <div id="item-grid">
+
+                        </div>
+                    </div>
+                    <div id="shop">
+                        <div id="shop-items">
+                            <div id="common-shelf" class="shelf"></div>
+                            <div id="rare-shelf" class="shelf"></div>
+                            <div id="epic-shelf" class="shelf"></div>
+                            <div id="legendary-shelf" class="shelf"></div>
+                        </div>
+
+                        <img src="assets/images/shop-sign.png" alt="shop sign" id="shop-sign">
+                        <img src="assets/images/shopkeeper.png" alt="shopkeeper" id="shopkeeper">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="tiles-right">
+            <div id="artifacts" class="tile">
+                <h3>Artifacts</h3>
+                <div id="artifacts-list">
+
+                </div>
+            </div>
+            <div id="active-effects" class="tile">
+                <h3>Active effects</h3>
+                <div id="active-effects-list">
+
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Modals -->
+    <!-- Game select modal -->
+    <dialog id="game-select-modal" class="modal tile">
+        <div class="modal-inner">
+            <div class="header">
+                <h1>Hunters of Artifacts V2</h1>
+                <p>Please select a game or start a new one:</p>
+            </div>
+            <div id="game-list">
+    
+            </div>
+            <div class="modal-buttons">
+                <!-- Adding autocomplete="off" will make the button always disabled on page refresh -->
+                <!-- Refer here: https://stackoverflow.com/questions/5985839/bug-with-firefox-disabled-attribute-of-input-not-resetting-when-refreshing -->
+                <button class="primary-button" id="continue-game" disabled autocomplete="off">Continue game</button>
+                <button class="primary-button" id="create-new">Create new</button>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- Game create modal -->
+    <dialog id="game-create-modal" class="modal tile">
+        <form id="game-create-form" method="post">
+            <div class="modal-inner">
+                <div class="header">
+                    <h1>New game</h1>
+                </div>
+                <div class="inputs">
+                    <div class="input-wrap">
+                        <label for="game-name">Game name:</label>
+                        <input type="text" name="name" placeholder="Fun game with friends" id="game-name" required />
+                    </div>
+                    <div class="input-wrap">
+                        <label for="max-round">Max round:</label>
+                        <input type="number" name="max_round" id="max-round" placeholder="20" value="20" required />
+                    </div>
+                    <div class="input-wrap">
+                        <label for="modifier">Modifier:</label>
+                        <input type="number" name="modifier" id="modifier" min="1" placeholder="1" value="1" required />
+                    </div>
+                    <div class="input-wrap">
+                        <label for="starting-distance">Starting distance:</label>
+                        <input type="number" name="starting_distance" id="starting-distance" placeholder="0" value="0" required />
+                    </div>
+                    <div class="input-wrap">
+                        <label for="starting-balance">Starting balance:</label>
+                        <input type="number" name="starting_balance" id="starting-balance" placeholder="500" value="500" required />
+                    </div>
+                    <div class="input-wrap">
+                        <label for="starting-location">Starting location (ICAO):</label>
+                        <input type="text" name="starting_location" id="starting-location" placeholder="EFHK" required />
+                    </div>
+                    <div id="player-inputs" class="inputs">
+                    </div>
+                    <button type="button" class="primary-button" id="add-player-input">Add another player</button>
+                </div>
+                <div class="modal-buttons">
+                    <button type="button" class="primary-button" id="back-to-game-select">Back</button>
+                    <!-- Adding autocomplete="off" will make the button always disabled on page refresh -->
+                    <!-- Refer here: https://stackoverflow.com/questions/5985839/bug-with-firefox-disabled-attribute-of-input-not-resetting-when-refreshing -->
+                    <button class="primary-button">Create new</button>
+                </div>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- Transfer move to another player modal -->
+    <dialog id="move-switch-modal" class="modal tile">
+        <div class="modal-inner">
+            <div class="header">
+                <h1>Your turn, <span id="switch-modal-name"></span></h1>
+                <p>It is time for the next player to make their moves. Ready? Click &quot;Start Move&quot; below.</p>
+            </div>
+            <div class="modal-buttons">
+                <button type="button" class="primary-button" id="start-move">Start move</button>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- Libraries, helpers and main script file -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+        crossorigin=""></script>
+    <script src="https://cdn.jsdelivr.net/npm/leaflet.geodesic"></script>
+    <script src="./assets/scripts/helpers.js"></script>
+    <script src="./assets/scripts/main.js"></script>
+</body>
+</html>
